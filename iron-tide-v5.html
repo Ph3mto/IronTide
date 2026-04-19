@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON TIDE v5 — WW2 Tactical</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --olive:#4a5240;--olive-dark:#2e3329;--olive-light:#6b7560;
+  --khaki:#c8b98a;--khaki-light:#e8d9b0;--rust:#8b3a2a;--rust-bright:#c0392b;
+  --sand:#d4c89a;--ink:#1a1a14;--panel:#23281e;--panel-light:#2e3429;
+  --gold:#d4a843;--blue-allied:#3a6e9e;--red-axis:#8b2a2a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--ink);color:var(--khaki-light);font-family:'Share Tech Mono',monospace;min-height:100vh;overflow-x:hidden;}
+.screen{display:none;width:100%;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* TITLE */
+#title-screen{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#2e3a1e 0%,#0d0f0a 100%);position:relative;overflow:hidden;}
+#title-screen::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");opacity:.4;}
+.title-content{text-align:center;z-index:1;animation:fadeIn 1.2s ease;}
+.title-eyebrow{color:var(--gold);letter-spacing:8px;font-size:11px;margin-bottom:16px;opacity:.8;}
+.title-main{font-family:'Special Elite',cursive;font-size:clamp(60px,10vw,110px);color:var(--khaki-light);text-shadow:0 0 60px rgba(180,160,80,.3),4px 4px 0 var(--olive-dark);letter-spacing:4px;line-height:.9;margin-bottom:8px;}
+.title-sub{font-family:'Special Elite',cursive;font-size:clamp(18px,3vw,28px);color:var(--rust-bright);letter-spacing:12px;margin-bottom:48px;}
+.title-divider{width:200px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:0 auto 48px;}
+.btn-primary{font-family:'Special Elite',cursive;background:transparent;border:2px solid var(--gold);color:var(--gold);padding:14px 48px;font-size:18px;letter-spacing:4px;cursor:pointer;transition:all .2s;display:block;margin:0 auto 16px;}
+.btn-primary:hover{background:var(--gold);color:var(--ink);}
+.btn-secondary{font-family:'Share Tech Mono',monospace;background:transparent;border:1px solid var(--olive-light);color:var(--olive-light);padding:10px 32px;font-size:13px;letter-spacing:3px;cursor:pointer;transition:all .2s;display:block;margin:0 auto 10px;}
+.btn-secondary:hover{border-color:var(--khaki);color:var(--khaki);}
+.back-btn{font-family:'Share Tech Mono',monospace;background:transparent;border:1px solid var(--olive);color:var(--olive-light);padding:6px 16px;font-size:11px;cursor:pointer;letter-spacing:2px;transition:all .2s;margin-bottom:24px;}
+.back-btn:hover{border-color:var(--khaki);color:var(--khaki);}
+
+/* CAMPAIGN */
+#campaign-screen{background:radial-gradient(ellipse at 30% 60%,#1e2a18 0%,#0d0f0a 100%);padding:40px 20px;align-items:center;overflow-y:auto;}
+.campaign-header{text-align:center;margin-bottom:32px;}
+.campaign-header h2{font-family:'Special Elite',cursive;font-size:32px;color:var(--gold);letter-spacing:4px;margin-bottom:8px;}
+.campaign-header p{color:var(--olive-light);font-size:12px;letter-spacing:2px;}
+.roster-bar{background:var(--panel);border:1px solid var(--olive);padding:16px 24px;margin-bottom:32px;max-width:960px;width:100%;}
+.roster-bar h3{font-family:'Special Elite',cursive;color:var(--khaki);font-size:14px;letter-spacing:3px;margin-bottom:12px;}
+.roster-units{display:flex;flex-wrap:wrap;gap:8px;}
+.roster-unit-card{background:var(--panel-light);border:1px solid var(--olive);padding:8px 12px;font-size:11px;min-width:120px;position:relative;}
+.roster-unit-card .unit-name{color:var(--gold);font-size:12px;margin-bottom:4px;}
+.roster-unit-card .unit-class{color:var(--olive-light);font-size:10px;letter-spacing:1px;}
+.roster-unit-card .unit-stats{color:var(--khaki);margin-top:4px;}
+.unit-level-badge{position:absolute;top:4px;right:6px;color:var(--gold);font-size:10px;}
+.unit-dead{opacity:.35;border-color:var(--rust);}
+.unit-dead .unit-name::after{content:' [KIA]';color:var(--rust);}
+.missions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:960px;width:100%;}
+.mission-card{background:var(--panel);border:1px solid var(--olive);padding:24px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.mission-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--olive);transition:background .2s;}
+.mission-card.available::before{background:var(--gold);}
+.mission-card.completed::before{background:#4a9a4a;}
+.mission-card.locked{opacity:.4;cursor:not-allowed;}
+.mission-card.available:hover{border-color:var(--gold);transform:translateY(-2px);}
+.mission-card.editor-card::before{background:#4a6a9a;}
+.mission-card.editor-card:hover{border-color:#4a8ec0;transform:translateY(-2px);}
+.mission-number{font-size:10px;color:var(--olive-light);letter-spacing:3px;margin-bottom:8px;}
+.mission-name{font-family:'Special Elite',cursive;font-size:22px;color:var(--khaki-light);margin-bottom:6px;}
+.mission-theater{font-size:10px;color:var(--gold);letter-spacing:2px;margin-bottom:12px;}
+.mission-desc{font-size:11px;color:var(--olive-light);line-height:1.6;margin-bottom:16px;}
+.mission-obj{font-size:11px;color:var(--khaki);margin-bottom:4px;}
+.mission-obj span{color:var(--gold);}
+.mission-difficulty{font-size:10px;color:var(--rust-bright);letter-spacing:2px;margin-top:12px;}
+.mission-status-badge{position:absolute;top:12px;right:12px;font-size:10px;padding:2px 8px;border:1px solid;}
+.mission-status-badge.completed{color:#4a9a4a;border-color:#4a9a4a;}
+.mission-status-badge.locked{color:var(--olive-light);border-color:var(--olive);}
+
+/* DEPLOY SCREEN */
+#deploy-screen{background:radial-gradient(ellipse at 60% 40%,#1a2a1a 0%,#0d0f0a 100%);padding:30px 20px;align-items:center;overflow-y:auto;}
+.deploy-layout{display:grid;grid-template-columns:260px 1fr;gap:24px;max-width:960px;width:100%;margin-top:16px;}
+.deploy-roster{background:var(--panel);border:1px solid var(--olive);padding:16px;}
+.deploy-roster h3{font-family:'Special Elite',cursive;color:var(--gold);font-size:14px;letter-spacing:3px;margin-bottom:12px;}
+.deploy-unit-card{background:var(--panel-light);border:1px solid var(--olive);padding:10px 12px;margin-bottom:8px;cursor:grab;transition:all .15s;user-select:none;position:relative;}
+.deploy-unit-card:hover{border-color:var(--gold);background:rgba(212,168,67,.08);}
+.deploy-unit-card.dragging{opacity:.4;cursor:grabbing;}
+.deploy-unit-card.dead{opacity:.3;cursor:not-allowed;border-color:var(--rust);}
+.deploy-unit-card .du-name{color:var(--gold);font-size:12px;margin-bottom:3px;}
+.deploy-unit-card .du-class{color:var(--olive-light);font-size:10px;letter-spacing:1px;}
+.deploy-unit-card .du-stats{color:var(--khaki);font-size:10px;margin-top:3px;}
+.deploy-unit-card .du-lv{position:absolute;top:6px;right:8px;color:var(--gold);font-size:10px;}
+.deploy-right{display:flex;flex-direction:column;gap:16px;}
+.deploy-brief{background:var(--panel);border:1px solid var(--olive);padding:16px;}
+.deploy-brief h3{font-family:'Special Elite',cursive;color:var(--gold);font-size:18px;letter-spacing:2px;margin-bottom:6px;}
+.deploy-brief .theater{color:var(--gold);font-size:10px;letter-spacing:2px;margin-bottom:8px;}
+.deploy-brief .desc{color:var(--olive-light);font-size:11px;line-height:1.7;margin-bottom:8px;}
+.deploy-brief .weather-badge{display:inline-block;padding:3px 10px;border:1px solid;font-size:10px;letter-spacing:2px;margin-bottom:8px;}
+.deploy-map-wrap{background:var(--panel);border:1px solid var(--olive);padding:12px;position:relative;}
+.deploy-map-wrap h4{font-family:'Special Elite',cursive;color:var(--khaki);font-size:12px;letter-spacing:2px;margin-bottom:10px;}
+#deploy-canvas{display:block;cursor:default;}
+.drop-zone-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--olive-light);font-size:11px;pointer-events:none;text-align:center;opacity:.5;}
+.deploy-slots-info{font-size:11px;color:var(--olive-light);margin-top:8px;}
+.deploy-slots-info span{color:var(--gold);}
+.deploy-launch{margin-top:8px;}
+
+/* GAME SCREEN */
+#game-screen{flex-direction:row;height:100vh;overflow:hidden;}
+#left-panel{width:220px;min-width:220px;background:var(--panel);border-right:1px solid var(--olive);display:flex;flex-direction:column;overflow-y:auto;}
+.panel-section{border-bottom:1px solid var(--olive-dark);padding:14px;}
+.panel-label{font-size:9px;letter-spacing:3px;color:var(--olive-light);text-transform:uppercase;margin-bottom:8px;}
+.mission-title-small{font-family:'Special Elite',cursive;font-size:16px;color:var(--gold);margin-bottom:4px;}
+.turn-info{font-size:12px;color:var(--khaki);}
+.turn-num{color:var(--gold);font-size:18px;font-family:'Special Elite',cursive;}
+.weather-bar{font-size:10px;color:var(--khaki);margin-top:4px;padding:4px 8px;background:var(--panel-light);border-left:2px solid var(--gold);}
+.objective-item{font-size:11px;color:var(--khaki);margin-bottom:6px;padding-left:12px;position:relative;}
+.objective-item::before{content:'▸';position:absolute;left:0;color:var(--gold);}
+.objective-item.done{color:var(--olive-light);text-decoration:line-through;}
+.objective-item.done::before{content:'✓';color:#4a9a4a;}
+.objective-item.fail::before{content:'✗';color:var(--rust-bright);}
+#initiative-bar{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;}
+.init-unit{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid transparent;font-size:10px;transition:all .2s;}
+.init-unit.allied{border-color:var(--blue-allied);background:rgba(58,110,158,.1);}
+.init-unit.axis{border-color:var(--red-axis);background:rgba(139,42,42,.1);}
+.init-unit.current{border-color:var(--gold)!important;background:rgba(212,168,67,.15)!important;}
+.init-unit.dead{opacity:.2;}
+.init-icon{font-size:14px;width:20px;text-align:center;}
+.init-name{flex:1;color:var(--khaki);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.init-hp-bar{width:40px;height:4px;background:var(--olive-dark);border-radius:2px;}
+.init-hp-fill{height:100%;border-radius:2px;transition:width .3s;}
+#unit-detail{min-height:160px;}
+.unit-detail-name{font-family:'Special Elite',cursive;font-size:18px;color:var(--gold);margin-bottom:2px;}
+.unit-detail-class{font-size:10px;color:var(--olive-light);letter-spacing:2px;margin-bottom:10px;}
+.stat-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;}
+.stat-label{color:var(--olive-light);}
+.stat-val{color:var(--khaki-light);}
+.hp-bar-big{height:8px;background:var(--olive-dark);border-radius:4px;margin:8px 0;overflow:hidden;}
+.hp-bar-fill{height:100%;border-radius:4px;transition:width .3s;}
+.xp-bar-wrap{margin-top:6px;}
+.xp-bar{height:4px;background:var(--olive-dark);border-radius:2px;overflow:hidden;}
+.xp-bar-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .3s;}
+.trait-badge{display:inline-block;font-size:9px;padding:2px 6px;border:1px solid var(--olive);color:var(--olive-light);margin-top:6px;margin-right:4px;}
+#action-panel{padding:12px;display:flex;flex-direction:column;gap:6px;}
+.action-btn{font-family:'Share Tech Mono',monospace;background:var(--panel-light);border:1px solid var(--olive);color:var(--khaki);padding:8px 12px;font-size:11px;letter-spacing:2px;cursor:pointer;text-align:left;transition:all .15s;display:flex;align-items:center;gap:8px;}
+.action-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold);background:rgba(212,168,67,.08);}
+.action-btn:disabled{opacity:.3;cursor:not-allowed;}
+.action-btn.used{opacity:.4;text-decoration:line-through;}
+.end-turn-btn{font-family:'Special Elite',cursive;background:var(--rust);border:1px solid var(--rust-bright);color:var(--khaki-light);padding:10px;font-size:14px;letter-spacing:3px;cursor:pointer;transition:all .15s;text-align:center;margin-top:4px;}
+.end-turn-btn:hover{background:var(--rust-bright);}
+#game-center{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+#canvas-wrap{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:flex-start;background:#0d0f0a;position:relative;}
+canvas{display:block;image-rendering:pixelated;cursor:default;}
+.float-text{position:absolute;font-family:'Special Elite',cursive;font-size:20px;font-weight:bold;pointer-events:none;animation:floatUp 1.4s ease-out forwards;z-index:100;text-shadow:1px 1px 0 #000,-1px -1px 0 #000;}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1;}60%{transform:translateY(-40px) scale(1.2);opacity:1;}100%{transform:translateY(-70px) scale(.8);opacity:0;}}
+#game-log{height:80px;background:var(--panel);border-top:1px solid var(--olive);padding:8px 16px;overflow-y:auto;font-size:11px;display:flex;flex-direction:column-reverse;}
+.log-entry{color:var(--olive-light);line-height:1.6;}
+.log-entry.important{color:var(--khaki);}
+.log-entry.good{color:#6ab86a;}
+.log-entry.bad{color:var(--rust-bright);}
+.log-entry.neutral{color:var(--gold);}
+#right-panel{width:200px;min-width:200px;background:var(--panel);border-left:1px solid var(--olive);display:flex;flex-direction:column;overflow-y:auto;}
+.terrain-preview{height:80px;background:var(--panel-light);display:flex;align-items:center;justify-content:center;font-size:32px;}
+.terrain-info{padding:12px 14px;border-bottom:1px solid var(--olive-dark);}
+.terrain-name{font-family:'Special Elite',cursive;font-size:16px;color:var(--khaki);margin-bottom:6px;}
+.terrain-stat{font-size:11px;color:var(--olive-light);margin-bottom:3px;}
+.terrain-stat span{color:var(--khaki-light);}
+.enemies-list{padding:12px 14px;}
+.enemy-mini{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:10px;}
+.enemy-mini-hp{flex:1;height:4px;background:var(--olive-dark);border-radius:2px;overflow:hidden;}
+.enemy-mini-hp-fill{height:100%;background:var(--rust-bright);}
+#top-bar{height:36px;background:var(--panel);border-bottom:1px solid var(--olive);display:flex;align-items:center;padding:0 16px;gap:24px;font-size:11px;color:var(--olive-light);}
+.top-stat{display:flex;gap:6px;align-items:center;}
+.top-stat span{color:var(--gold);}
+.axis-turn-banner{position:absolute;top:36px;left:50%;transform:translateX(-50%);background:var(--rust);color:var(--khaki-light);padding:6px 24px;font-family:'Special Elite',cursive;font-size:14px;letter-spacing:3px;border:1px solid var(--rust-bright);z-index:50;display:none;}
+#weather-canvas{position:absolute;top:0;left:0;pointer-events:none;z-index:5;}
+#fog-canvas{position:absolute;top:0;left:0;pointer-events:none;z-index:6;}
+#night-canvas{position:absolute;top:0;left:0;pointer-events:none;z-index:4;}
+
+/* MAP EDITOR */
+#editor-screen{background:#0d0f0a;flex-direction:row;height:100vh;overflow:hidden;}
+#editor-toolbar{width:200px;min-width:200px;background:var(--panel);border-right:1px solid var(--olive);display:flex;flex-direction:column;overflow-y:auto;padding:12px;}
+#editor-toolbar h2{font-family:'Special Elite',cursive;color:var(--gold);font-size:18px;letter-spacing:3px;margin-bottom:16px;text-align:center;}
+.editor-section{margin-bottom:16px;}
+.editor-section-label{font-size:9px;letter-spacing:3px;color:var(--olive-light);text-transform:uppercase;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--olive-dark);}
+.terrain-btn{width:100%;padding:7px 10px;background:var(--panel-light);border:1px solid var(--olive);color:var(--khaki);font-size:11px;font-family:'Share Tech Mono',monospace;cursor:pointer;text-align:left;margin-bottom:4px;transition:all .15s;display:flex;align-items:center;gap:8px;}
+.terrain-btn:hover,.terrain-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(212,168,67,.08);}
+.unit-btn{width:100%;padding:7px 10px;background:var(--panel-light);border:1px solid var(--olive);color:var(--khaki);font-size:11px;font-family:'Share Tech Mono',monospace;cursor:pointer;text-align:left;margin-bottom:4px;transition:all .15s;display:flex;align-items:center;gap:8px;}
+.unit-btn:hover,.unit-btn.active{border-color:var(--gold);color:var(--gold);}
+.unit-btn.axis-btn{border-color:rgba(139,42,42,.5);}
+.unit-btn.axis-btn:hover,.unit-btn.axis-btn.active{border-color:var(--rust-bright);color:var(--rust-bright);}
+#editor-center{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+#editor-topbar{height:40px;background:var(--panel);border-bottom:1px solid var(--olive);display:flex;align-items:center;padding:0 16px;gap:12px;}
+#editor-topbar input{background:var(--panel-light);border:1px solid var(--olive);color:var(--khaki-light);padding:4px 8px;font-family:'Share Tech Mono',monospace;font-size:12px;width:160px;}
+#editor-canvas-wrap{flex:1;overflow:auto;background:#0a0c08;}
+#editor-canvas{display:block;cursor:crosshair;}
+.editor-btn{font-family:'Share Tech Mono',monospace;background:var(--panel-light);border:1px solid var(--olive);color:var(--khaki);padding:5px 14px;font-size:11px;cursor:pointer;letter-spacing:1px;transition:all .15s;}
+.editor-btn:hover{border-color:var(--gold);color:var(--gold);}
+.editor-btn.danger{border-color:var(--rust);color:var(--rust);}
+.editor-btn.danger:hover{background:var(--rust);color:var(--khaki-light);}
+.editor-btn.success{border-color:#4a9a4a;color:#4a9a4a;}
+.editor-btn.success:hover{background:#4a9a4a;color:var(--ink);}
+.size-input{background:var(--panel-light);border:1px solid var(--olive);color:var(--khaki);padding:4px 6px;width:50px;font-family:'Share Tech Mono',monospace;font-size:12px;text-align:center;}
+#editor-right{width:180px;min-width:180px;background:var(--panel);border-left:1px solid var(--olive);padding:12px;overflow-y:auto;}
+#editor-right h3{font-family:'Special Elite',cursive;color:var(--gold);font-size:14px;letter-spacing:2px;margin-bottom:12px;}
+.saved-mission-item{background:var(--panel-light);border:1px solid var(--olive);padding:8px;margin-bottom:8px;cursor:pointer;transition:all .15s;font-size:11px;}
+.saved-mission-item:hover{border-color:var(--gold);}
+.saved-mission-item .sm-name{color:var(--gold);margin-bottom:3px;}
+.saved-mission-item .sm-size{color:var(--olive-light);font-size:10px;}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px);}
+.overlay.active{display:flex;}
+.modal-box{background:var(--panel);border:2px solid var(--gold);padding:40px;max-width:500px;width:90%;text-align:center;animation:fadeIn .3s ease;}
+.modal-box h2{font-family:'Special Elite',cursive;font-size:32px;color:var(--gold);margin-bottom:16px;}
+.modal-box p{color:var(--khaki);font-size:13px;line-height:1.8;margin-bottom:24px;}
+.modal-box .casualties{color:var(--rust-bright);font-size:12px;margin-bottom:16px;}
+.modal-box .survivors{color:#6ab86a;font-size:12px;margin-bottom:24px;}
+.levelup-box{background:var(--panel);border:2px solid var(--gold);padding:32px;text-align:center;min-width:280px;animation:fadeIn .3s ease;}
+.levelup-box h2{font-family:'Special Elite',cursive;font-size:28px;color:var(--gold);margin-bottom:8px;}
+.levelup-name{font-size:22px;font-family:'Special Elite',cursive;color:var(--khaki-light);margin-bottom:16px;}
+.levelup-stats{font-size:12px;color:#6ab86a;line-height:2;margin-bottom:20px;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--panel);}::-webkit-scrollbar-thumb{background:var(--olive);}
+#codebook{padding:14px;}
+.codebook-entry{font-size:10px;color:var(--olive-light);margin-bottom:6px;display:flex;gap:6px;}
+select.editor-select{background:var(--panel-light);border:1px solid var(--olive);color:var(--khaki);padding:4px 6px;font-family:'Share Tech Mono',monospace;font-size:11px;width:100%;margin-bottom:6px;}
+
+/* SHARE CODE */
+.share-box{background:var(--panel);border:1px solid var(--olive);padding:16px;margin-top:16px;max-width:960px;width:100%;}
+.share-box h3{font-family:'Special Elite',cursive;color:var(--gold);font-size:14px;letter-spacing:3px;margin-bottom:10px;}
+.share-code-display{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--khaki);background:var(--panel-light);border:1px solid var(--olive);padding:8px 12px;word-break:break-all;letter-spacing:1px;margin-bottom:8px;min-height:32px;cursor:pointer;transition:border-color .2s;}
+.share-code-display:hover{border-color:var(--gold);}
+.share-input-row{display:flex;gap:8px;align-items:center;}
+.share-input{flex:1;background:var(--panel-light);border:1px solid var(--olive);color:var(--khaki-light);padding:6px 10px;font-family:'Share Tech Mono',monospace;font-size:11px;}
+.share-input:focus{outline:none;border-color:var(--gold);}
+.share-copy-msg{font-size:10px;color:#4a9a4a;opacity:0;transition:opacity .3s;}
+.ed-share-section{padding:12px;border-top:1px solid var(--olive-dark);}
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div id="title-screen" class="screen active">
+  <div class="title-content">
+    <div class="title-eyebrow">1944 — 1945</div>
+    <div class="title-main">IRON<br>TIDE</div>
+    <div class="title-sub">Tactical Command</div>
+    <div class="title-divider"></div>
+    <button class="btn-primary" onclick="showCampaign()">DEPLOY TROOPS</button>
+    <button class="btn-secondary" onclick="showScreen('editor-screen');initEditor()">MAP EDITOR</button>
+  </div>
+</div>
+
+<!-- CAMPAIGN -->
+<div id="campaign-screen" class="screen">
+  <div style="max-width:960px;width:100%;margin:0 auto;padding:40px 20px;">
+    <button class="back-btn" onclick="showScreen('title-screen')">◀ MAIN MENU</button>
+    <div class="campaign-header"><h2>CAMPAIGN MAP</h2><p>EUROPEAN THEATER · 1944–1945</p></div>
+    <div class="roster-bar"><h3>▸ YOUR ROSTER</h3><div class="roster-units" id="roster-display"></div></div>
+    <div class="share-box" id="campaign-share-box">
+      <h3>▸ IMPORT CUSTOM MAP</h3>
+      <div class="share-input-row">
+        <input class="share-input" id="campaign-import-input" placeholder="Paste a map share code to load a friend's map...">
+        <button class="editor-btn" onclick="importFromCampaign()" style="border-color:#4a8ec0;color:#4a8ec0;white-space:nowrap;">⬇ LOAD MAP</button>
+      </div>
+      <div id="import-feedback" style="font-size:10px;color:var(--olive-light);margin-top:6px;"></div>
+    </div>
+    <div class="missions-grid" id="missions-grid"></div>
+  </div>
+</div>
+
+<!-- DEPLOY SCREEN -->
+<div id="deploy-screen" class="screen">
+  <div style="max-width:960px;width:100%;margin:0 auto;padding:30px 20px;">
+    <button class="back-btn" onclick="showCampaign()">◀ CAMPAIGN MAP</button>
+    <div class="campaign-header" style="margin-bottom:16px;">
+      <h2>PRE-MISSION BRIEFING</h2>
+      <p id="deploy-theater-label">SELECT DEPLOYMENT POSITIONS</p>
+    </div>
+    <div class="deploy-layout">
+      <div>
+        <div class="deploy-roster">
+          <h3>▸ AVAILABLE ROSTER</h3>
+          <p style="font-size:10px;color:var(--olive-light);margin-bottom:12px;">Drag soldiers onto blue starting tiles</p>
+          <div id="deploy-roster-list"></div>
+        </div>
+      </div>
+      <div class="deploy-right">
+        <div class="deploy-brief">
+          <div class="mission-number" id="deploy-mission-num">MISSION —</div>
+          <h3 id="deploy-mission-name">—</h3>
+          <div class="theater" id="deploy-theater">—</div>
+          <div class="desc" id="deploy-desc">—</div>
+          <div id="deploy-weather-badge" class="weather-badge" style="color:var(--gold);border-color:var(--gold);">☀️ CLEAR</div>
+          <div id="deploy-objectives" style="margin-top:8px;"></div>
+        </div>
+        <div class="deploy-map-wrap">
+          <h4>▸ DEPLOYMENT MAP — drag units to blue squares</h4>
+          <canvas id="deploy-canvas"></canvas>
+          <div class="deploy-slots-info">Deployed: <span id="deploy-count">0</span> / <span id="deploy-max">6</span></div>
+        </div>
+        <div class="deploy-launch">
+          <button class="btn-primary" onclick="launchMission()" style="margin:0;">⚔️ LAUNCH ASSAULT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen" class="screen">
+  <div id="left-panel">
+    <div class="panel-section">
+      <div class="panel-label">Mission</div>
+      <div class="mission-title-small" id="mission-title-small">—</div>
+      <div class="turn-info">Turn <span class="turn-num" id="turn-display">1</span></div>
+      <div class="weather-bar" id="weather-bar">☀️ Clear</div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-label">Objectives</div>
+      <div id="objectives-list"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-label">Turn Order</div>
+      <div id="initiative-bar"></div>
+    </div>
+    <div class="panel-section" id="unit-detail">
+      <div class="panel-label">Selected Unit</div>
+      <div id="unit-info-content"><div style="color:var(--olive-light);font-size:11px;">Click a unit to inspect</div></div>
+    </div>
+    <div id="action-panel"></div>
+  </div>
+  <div id="game-center">
+    <div id="top-bar">
+      <div class="top-stat">ALLIED: <span id="allied-count">0</span></div>
+      <div class="top-stat">AXIS: <span id="axis-count">0</span></div>
+      <div class="top-stat" id="weather-top-stat" style="color:var(--gold);">☀️ CLEAR</div>
+      <div class="top-stat" style="margin-left:auto;">FOG: <span id="fog-toggle-label">ON</span> <button onclick="toggleFog()" style="margin-left:4px;background:transparent;border:1px solid var(--olive);color:var(--olive-light);padding:2px 6px;cursor:pointer;font-size:10px;">⊙</button></div>
+    </div>
+    <div id="axis-turn-banner" class="axis-turn-banner">— AXIS TURN —</div>
+    <div id="canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+      <canvas id="night-canvas"></canvas>
+      <canvas id="weather-canvas"></canvas>
+      <canvas id="fog-canvas"></canvas>
+    </div>
+    <div id="game-log"></div>
+  </div>
+  <div id="right-panel">
+    <div class="terrain-preview" id="terrain-icon">🌿</div>
+    <div class="terrain-info">
+      <div class="panel-label">Terrain</div>
+      <div class="terrain-name" id="terrain-name">—</div>
+      <div class="terrain-stat">Move Cost: <span id="terrain-move">—</span></div>
+      <div class="terrain-stat">Def Bonus: <span id="terrain-def">—</span></div>
+      <div class="terrain-stat">Hit Penalty: <span id="terrain-hit">—</span></div>
+    </div>
+    <div class="enemies-list">
+      <div class="panel-label">Enemy Forces</div>
+      <div id="enemy-list"></div>
+    </div>
+    <div id="codebook">
+      <div class="panel-label">Legend</div>
+      <div class="codebook-entry"><span>🪖</span>Rifleman</div>
+      <div class="codebook-entry"><span>🎯</span>Sniper</div>
+      <div class="codebook-entry"><span>➕</span>Medic</div>
+      <div class="codebook-entry"><span>🚗</span>Tank</div>
+      <div class="codebook-entry"><span>🔧</span>Engineer</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAP EDITOR -->
+<div id="editor-screen" class="screen">
+  <div id="editor-toolbar">
+    <h2>MAP EDITOR</h2>
+    <div class="editor-section">
+      <div class="editor-section-label">Terrain Brush</div>
+      <div id="terrain-brushes"></div>
+    </div>
+    <div class="editor-section">
+      <div class="editor-section-label">Place Units</div>
+      <div id="unit-brushes"></div>
+    </div>
+    <div class="editor-section">
+      <div class="editor-section-label">Tools</div>
+      <button class="terrain-btn" id="eraser-btn" onclick="setEditorTool('erase')">🗑️ Eraser (unit)</button>
+      <button class="terrain-btn" onclick="setEditorTool('start_allied')">🟦 Allied Start</button>
+      <button class="terrain-btn" onclick="setEditorTool('start_axis')">🟥 Axis Start</button>
+      <button class="terrain-btn" onclick="setEditorTool('objective')">⭐ Objective Tile</button>
+    </div>
+    <div class="editor-section">
+      <div class="editor-section-label">Map Size</div>
+      <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <input type="number" class="size-input" id="ed-width" value="16" min="8" max="24"> ×
+        <input type="number" class="size-input" id="ed-height" value="12" min="6" max="20">
+      </div>
+      <button class="editor-btn" onclick="resizeEditorMap()" style="width:100%;margin-bottom:4px;">RESIZE</button>
+    </div>
+    <div class="editor-section">
+      <div class="editor-section-label">Mission Settings</div>
+      <input id="ed-mission-name" placeholder="Mission Name" style="width:100%;background:var(--panel-light);border:1px solid var(--olive);color:var(--khaki-light);padding:5px 8px;font-family:'Share Tech Mono',monospace;font-size:11px;margin-bottom:6px;">
+      <select class="editor-select" id="ed-weather">
+        <option value="clear">☀️ Clear</option>
+        <option value="rain">🌧️ Rain</option>
+        <option value="snow">❄️ Snow</option>
+        <option value="fog">🌫️ Fog</option>
+        <option value="night">🌙 Night</option>
+        <option value="mud">🟤 Mud</option>
+      </select>
+      <select class="editor-select" id="ed-difficulty">
+        <option value="★☆☆ RECRUIT">★☆☆ Recruit</option>
+        <option value="★★☆ VETERAN">★★☆ Veteran</option>
+        <option value="★★★ IRON">★★★ Iron</option>
+      </select>
+    </div>
+    <button class="back-btn" onclick="showCampaign()" style="margin-top:8px;">◀ BACK</button>
+  </div>
+  <div id="editor-center">
+    <div id="editor-topbar">
+      <span style="color:var(--gold);font-size:11px;letter-spacing:2px;">BRUSH:</span>
+      <span id="editor-current-tool" style="color:var(--khaki);font-size:11px;">PLAINS</span>
+      <div style="margin-left:auto;display:flex;gap:8px;">
+        <button class="editor-btn" onclick="clearEditorMap()">CLEAR MAP</button>
+        <button class="editor-btn success" onclick="saveEditorMission()">💾 SAVE MISSION</button>
+        <button class="editor-btn" onclick="testEditorMission()" style="border-color:#4a8ec0;color:#4a8ec0;">▶ TEST PLAY</button>
+      </div>
+    </div>
+    <div id="editor-canvas-wrap">
+      <canvas id="editor-canvas"></canvas>
+    </div>
+  </div>
+  <div id="editor-right">
+    <h3>SAVED MAPS</h3>
+    <div id="saved-missions-list"><div style="color:var(--olive-light);font-size:11px;">No saved maps yet</div></div>
+  </div>
+    <div class="ed-share-section">
+      <div class="panel-label">Share Code</div>
+      <div class="share-code-display" id="ed-share-code" title="Click to copy">—</div>
+      <div style="display:flex;gap:6px;flex-direction:column;">
+        <button class="editor-btn success" onclick="generateShareCode()" style="width:100%;margin-bottom:4px;">📋 GENERATE CODE</button>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="panel-label">Import Code</div>
+        <input class="share-input" id="import-code-input" placeholder="Paste code here..." style="width:100%;margin-bottom:6px;">
+        <button class="editor-btn" onclick="importShareCode()" style="width:100%;border-color:#4a8ec0;color:#4a8ec0;">⬇ IMPORT MAP</button>
+      </div>
+    </div>
+
+</div>
+
+<!-- OVERLAYS -->
+<div class="overlay" id="victory-overlay">
+  <div class="modal-box">
+    <h2 id="result-title">VICTORY</h2>
+    <p id="result-flavor"></p>
+    <div class="casualties" id="result-casualties"></div>
+    <div class="survivors" id="result-survivors"></div>
+    <button class="btn-primary" onclick="returnToCampaign(true)" style="margin-bottom:12px;">DEBRIEF & CONTINUE</button>
+    <button class="btn-secondary" onclick="returnToCampaign(false)">ABANDON CAMPAIGN</button>
+  </div>
+</div>
+<div class="overlay" id="defeat-overlay">
+  <div class="modal-box">
+    <h2 style="color:var(--rust-bright)">MISSION FAILED</h2>
+    <p id="defeat-flavor"></p>
+    <div class="casualties" id="defeat-casualties"></div>
+    <button class="btn-primary" onclick="retryMission()">RETRY MISSION</button>
+    <button class="btn-secondary" onclick="returnToCampaign(false)">WITHDRAW</button>
+  </div>
+</div>
+<div class="overlay" id="levelup-overlay">
+  <div class="levelup-box">
+    <h2>⭐ LEVEL UP</h2>
+    <div class="levelup-name" id="levelup-name"></div>
+    <div class="levelup-stats" id="levelup-stats"></div>
+    <button class="btn-primary" onclick="dismissLevelup()">ACKNOWLEDGED</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// IRON TIDE v4 — Engine + Deploy + Editor + Weather
+// ============================================================
+const TILE=52, ED_TILE=40;
+
+// ===== TERRAIN =====
+const TERRAIN={
+  PLAINS:  {label:'Open Ground', move:1, def:0,  hit:0,   color:'#3d3820',emoji:'🌾'},
+  FOREST:  {label:'Forest',      move:2, def:2,  hit:-10, color:'#2a3a1e',emoji:'🌲'},
+  RUINS:   {label:'Ruins',       move:2, def:3,  hit:-5,  color:'#3a342a',emoji:'🧱'},
+  RIVER:   {label:'River',       move:99,def:0,  hit:0,   color:'#1e2d3d',emoji:'🌊'},
+  ROAD:    {label:'Road',        move:1, def:-1, hit:0,   color:'#4a4030',emoji:'🛤️'},
+  HILL:    {label:'Hill',        move:2, def:2,  hit:10,  color:'#4a4535',emoji:'⛰️'},
+  TRENCH:  {label:'Trench',      move:1, def:4,  hit:-15, color:'#2e2a1e',emoji:'🕳️'},
+  BUNKER:  {label:'Bunker',      move:1, def:5,  hit:-20, color:'#2e2a22',emoji:'🏰'},
+  BRIDGE:  {label:'Bridge',      move:1, def:0,  hit:0,   color:'#3d3830',emoji:'🌉'},
+  TOWN:    {label:'Town',        move:1, def:2,  hit:-5,  color:'#3a3530',emoji:'🏠'},
+};
+
+// ===== WEATHER =====
+const WEATHER_DEFS={
+  clear:  {label:'Clear',     icon:'☀️',  movMod:0, hitMod:0,  sightMod:0,  color:null,     night:false},
+  rain:   {label:'Rain',      icon:'🌧️', movMod:1, hitMod:-10,sightMod:-1, color:'#1a3a5a', night:false},
+  snow:   {label:'Snow',      icon:'❄️',  movMod:1, hitMod:-5, sightMod:-1, color:'#b0c8e0', night:false},
+  fog:    {label:'Fog',       icon:'🌫️', movMod:0, hitMod:-15,sightMod:-2, color:'#8a9a7a', night:false},
+  night:  {label:'Night',     icon:'🌙',  movMod:0, hitMod:-20,sightMod:-3, color:'#0a0a20', night:true},
+  mud:    {label:'Mud',       icon:'🟤',  movMod:2, hitMod:0,  sightMod:0,  color:'#3d2a1a', night:false},
+};
+
+// ===== UNIT DEFS =====
+const UNIT_DEFS={
+  rifleman:     {label:'Rifleman',  emoji:'🪖',hp:22,atk:8, def:2,mov:4,range:2,sight:4,xpKill:30,special:'suppress',side:'allied'},
+  sniper:       {label:'Sniper',    emoji:'🎯',hp:16,atk:12,def:1,mov:3,range:5,sight:6,xpKill:35,special:'snipe',   side:'allied'},
+  medic:        {label:'Medic',     emoji:'➕',hp:18,atk:4, def:2,mov:4,range:1,sight:4,xpKill:20,special:'heal',    side:'allied'},
+  tank:         {label:'Tank',      emoji:'🚗',hp:40,atk:14,def:6,mov:3,range:2,sight:4,xpKill:50,special:'bombard', side:'allied'},
+  engineer:     {label:'Engineer',  emoji:'🔧',hp:20,atk:6, def:2,mov:4,range:1,sight:4,xpKill:25,special:'fortify', side:'allied'},
+  soldat:       {label:'Soldat',    emoji:'⚔️',hp:22,atk:8, def:2,mov:4,range:2,sight:4,xpKill:30,special:'suppress',side:'axis'},
+  scharfschutze:{label:'Scharf.',   emoji:'🔭',hp:16,atk:12,def:1,mov:3,range:5,sight:6,xpKill:35,special:'snipe',   side:'axis'},
+  sanitater:    {label:'Sanitäter', emoji:'✚', hp:18,atk:4, def:2,mov:4,range:1,sight:4,xpKill:20,special:'heal',    side:'axis'},
+  panzer:       {label:'Panzer',    emoji:'🎖️',hp:40,atk:14,def:6,mov:3,range:2,sight:4,xpKill:50,special:'bombard', side:'axis'},
+  pionier:      {label:'Pionier',   emoji:'💣',hp:20,atk:7, def:2,mov:4,range:1,sight:4,xpKill:25,special:'mine',    side:'axis'},
+};
+
+const ALLIED_NAMES=['Sgt. Harris','Pvt. Kowalski','Cpl. Dawson','Lt. Reyes','Pvt. Okafor','Sgt. Flynn','Cpl. Nakamura','Pvt. Dubois','Sgt. O\'Brien','Pvt. Wilson'];
+const AXIS_NAMES  =['Uffz. Brandt','Gefr. Müller','Obergefr. Koch','Lt. Weber','Gefr. Schulz','Uffz. Wagner','Gefr. Fischer','Lt. Braun','Uffz. Richter','Gefr. Krause'];
+
+// ===== XP =====
+function xpToLevel(xp){const t=[0,60,150,280,450,700];for(let i=t.length-1;i>=0;i--)if(xp>=t[i])return i+1;return 1;}
+function xpForNextLevel(lv){return[0,60,150,280,450,700][lv]||9999;}
+
+// ===== STATE =====
+let G={},campaign={},fogEnabled=true,pendingLevelups=[],currentMission=null;
+let weatherParticles=[];
+
+// ===== SOUND =====
+let audioCtx=null;
+function getAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playTone(freq,dur,type='square',vol=0.08){
+  try{
+    const a=getAudio(),o=a.createOscillator(),g=a.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+dur);
+    o.connect(g);g.connect(a.destination);
+    o.start();o.stop(a.currentTime+dur);
+  }catch(e){}
+}
+function sfx(type){
+  const map={
+    move:()=>{playTone(220,.08,'sine',.06);},
+    attack:()=>{playTone(80,.15,'sawtooth',.12);setTimeout(()=>playTone(60,.1,'square',.08),80);},
+    hit:()=>{playTone(150,.2,'sawtooth',.1);},
+    kill:()=>{playTone(60,.3,'sawtooth',.15);setTimeout(()=>playTone(40,.2,'square',.1),150);},
+    heal:()=>{playTone(440,.1,'sine',.06);setTimeout(()=>playTone(550,.1,'sine',.06),100);},
+    levelup:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,.15,'sine',.1),i*100));},
+    select:()=>{playTone(330,.05,'sine',.04);},
+    endturn:()=>{playTone(180,.15,'square',.06);},
+    mine:()=>{playTone(100,.4,'sawtooth',.2);setTimeout(()=>playTone(60,.3,'square',.15),100);},
+    victory:()=>{[523,659,784,880,1047].forEach((f,i)=>setTimeout(()=>playTone(f,.2,'sine',.12),i*120));},
+    defeat:()=>{[200,150,100].forEach((f,i)=>setTimeout(()=>playTone(f,.3,'sawtooth',.1),i*200));},
+  };
+  if(map[type])map[type]();
+}
+
+// ===== CAMPAIGN INIT =====
+function initCampaign(){
+  if(campaign.initialized)return;
+  campaign.initialized=true;
+  campaign.completedMissions=[];
+  campaign.customMissions=[];
+  campaign.roster=[
+    mkUnit('rifleman',0,0,'allied',ALLIED_NAMES[0]),mkUnit('rifleman',0,0,'allied',ALLIED_NAMES[1]),
+    mkUnit('sniper',0,0,'allied',ALLIED_NAMES[2]),mkUnit('medic',0,0,'allied',ALLIED_NAMES[3]),
+    mkUnit('tank',0,0,'allied',ALLIED_NAMES[4]),mkUnit('engineer',0,0,'allied',ALLIED_NAMES[5]),
+    mkUnit('rifleman',0,0,'allied',ALLIED_NAMES[6]),mkUnit('sniper',0,0,'allied',ALLIED_NAMES[7]),
+    mkUnit('medic',0,0,'allied',ALLIED_NAMES[8]),
+  ];
+  campaign.roster.forEach((u,i)=>u.rosterId=i);
+}
+
+// ===== MAP GENERATORS =====
+function genMap1(){const W=15,H=11,m=Array.from({length:H},()=>Array(W).fill('PLAINS'));for(let x=0;x<W;x++)m[5][x]='ROAD';[[1,1],[2,1],[1,2],[3,8],[4,8],[3,9]].forEach(([x,y])=>m[y][x]='FOREST');[[6,4],[6,5],[6,6],[7,4]].forEach(([x,y])=>m[y][x]='RUINS');for(let y=0;y<H;y++)m[y][5]='RIVER';m[5][5]='BRIDGE';[[7,5],[7,6],[8,5],[8,6]].forEach(([x,y])=>m[y][x]='TOWN');[[11,1],[12,1],[11,2]].forEach(([x,y])=>m[y][x]='HILL');[[9,4],[9,5],[9,6]].forEach(([x,y])=>m[y][x]='TRENCH');return m;}
+function genMap2(){const W=16,H=12,m=Array.from({length:H},()=>Array(W).fill('FOREST'));for(let x=0;x<W;x++){m[5][x]='ROAD';m[6][x]='PLAINS';}[[2,3],[3,3],[4,3],[5,3],[2,4],[3,4]].forEach(([x,y])=>m[y][x]='PLAINS');[[10,3],[11,3],[12,3],[10,4],[11,4]].forEach(([x,y])=>m[y][x]='PLAINS');for(let y=0;y<H;y++)m[y][7]='RIVER';m[5][7]='BRIDGE';[[9,4],[9,5],[9,6],[10,6],[8,6]].forEach(([x,y])=>m[y][x]='TRENCH');m[2][12]='BUNKER';[[13,2],[14,2],[13,3],[14,3],[13,4]].forEach(([x,y])=>m[y][x]='HILL');return m;}
+function genMap3(){const W=16,H=12,m=Array.from({length:H},()=>Array(W).fill('RUINS'));[[3,4],[3,5],[3,6],[4,4],[4,5],[4,6],[5,5],[6,5],[7,5]].forEach(([x,y])=>m[y][x]='PLAINS');for(let x=0;x<W;x++)m[5][x]='ROAD';for(let y=0;y<H;y++)m[y][6]='RIVER';m[5][6]='BRIDGE';m[5][13]='BUNKER';[[8,3],[8,4],[8,5],[8,6],[9,5],[9,6],[10,5]].forEach(([x,y])=>m[y][x]='TRENCH');[[10,3],[11,3],[10,4],[11,4],[11,5],[12,5],[12,4]].forEach(([x,y])=>m[y][x]='TOWN');[[14,2],[15,2],[14,3],[15,3]].forEach(([x,y])=>m[y][x]='HILL');return m;}
+function genMap4(){
+  // Market Garden — wide open fields, two bridges, flanking risk
+  const W=18,H=13,m=Array.from({length:H},()=>Array(W).fill('PLAINS'));
+  for(let x=0;x<W;x++){m[4][x]='ROAD';m[8][x]='ROAD';}
+  for(let y=0;y<H;y++){m[y][6]='RIVER';m[y][12]='RIVER';}
+  m[4][6]='BRIDGE';m[8][6]='BRIDGE';m[4][12]='BRIDGE';m[8][12]='BRIDGE';
+  [[1,1],[2,1],[1,2],[2,2],[1,3],[14,0],[15,0],[16,0],[14,1],[15,1],[16,9],[17,9],[16,10],[17,10]].forEach(([x,y])=>m[y][x]='FOREST');
+  [[13,4],[14,4],[13,5],[14,5],[13,8],[14,8],[13,9]].forEach(([x,y])=>m[y][x]='TOWN');
+  [[3,6],[4,6],[3,7],[4,7]].forEach(([x,y])=>m[y][x]='TRENCH');
+  [[8,6],[9,6],[8,7],[9,7]].forEach(([x,y])=>m[y][x]='TRENCH');
+  m[6][15]='BUNKER';m[7][15]='BUNKER';
+  for(let y=0;y<H;y++){m[y][0]='ROAD';m[y][17]='ROAD';}
+  return m;
+}
+function genMap5(){
+  // Monte Cassino — brutal uphill assault, monastery on summit
+  const W=17,H=14,m=Array.from({length:H},()=>Array(W).fill('PLAINS'));
+  // Hills cascade up
+  [[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],[11,1],[12,1],
+   [5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],[6,3],[7,3],[8,3],[9,3],[10,3],[7,4],[8,4],[9,4],[8,5]].forEach(([x,y])=>m[y][x]='HILL');
+  // Trenches on the slopes
+  [[4,4],[5,4],[6,4],[10,4],[11,4],[12,4],[4,5],[5,5],[11,5],[12,5]].forEach(([x,y])=>m[y][x]='TRENCH');
+  // Monastery bunker at top
+  [[7,3],[8,3],[9,3]].forEach(([x,y])=>m[y][x]='BUNKER');
+  // Roads in valley
+  for(let x=0;x<W;x++)m[10][x]='ROAD';
+  // River in valley
+  for(let y=10;y<H;y++)m[y][8]='RIVER';
+  m[10][8]='BRIDGE';
+  // Forest flanks
+  [[0,6],[1,6],[0,7],[1,7],[0,8],[1,8],[15,6],[16,6],[15,7],[16,7],[15,8],[16,8]].forEach(([x,y])=>m[y][x]='FOREST');
+  [[1,11],[2,11],[1,12],[2,12],[14,11],[15,11],[14,12],[15,12]].forEach(([x,y])=>m[y][x]='FOREST');
+  // Town at base
+  [[3,9],[4,9],[5,9],[3,10],[4,10],[11,9],[12,9],[13,9],[12,10],[13,10]].forEach(([x,y])=>m[y][x]='TOWN');
+  return m;
+}
+function genMap6(){
+  // Ardennes Counteroffensive — snow, mixed terrain, desperate defense
+  const W=18,H=13,m=Array.from({length:H},()=>Array(W).fill('FOREST'));
+  // Clear corridors
+  for(let x=0;x<W;x++){m[4][x]='ROAD';m[8][x]='PLAINS';}
+  for(let y=0;y<H;y++)m[y][9]='RIVER';
+  m[4][9]='BRIDGE';m[8][9]='BRIDGE';
+  [[2,2],[3,2],[4,2],[2,3],[3,3],[7,2],[8,2],[9,2],[7,3],[8,3]].forEach(([x,y])=>m[y][x]='PLAINS');
+  [[11,2],[12,2],[13,2],[11,3],[12,3],[14,6],[15,6],[16,6],[14,7],[15,7]].forEach(([x,y])=>m[y][x]='PLAINS');
+  [[0,5],[1,5],[0,6],[1,6],[5,7],[6,7],[5,8],[6,8]].forEach(([x,y])=>m[y][x]='HILL');
+  [[3,5],[4,5],[3,6],[4,6],[10,5],[11,5],[10,6],[11,6]].forEach(([x,y])=>m[y][x]='TRENCH');
+  [[13,4],[14,4],[13,5],[14,5],[15,4]].forEach(([x,y])=>m[y][x]='TOWN');
+  m[2][16]='BUNKER';m[3][16]='BUNKER';
+  return m;
+}
+
+// ===== MISSIONS DATA =====
+const MISSIONS=[
+  {id:0,name:'Normandy Breakout',theater:'FRANCE — JUNE 1944',
+   desc:'Allied forces have landed at Normandy. Push through the German defensive line and secure the village crossroads. This is where it begins.',
+   flavor:'The sand is still wet with seawater when the order comes. Move out.',
+   difficulty:'★☆☆ RECRUIT',weather:'clear',permadeath:false,alliedSlots:6,
+   objectives:[{id:'eliminate',label:'Eliminate all Axis units',type:'eliminate'},{id:'hold_town',label:'Hold the town square (3 turns)',type:'hold',tile:{x:7,y:5},turns:3,held:0}],
+   axisForce:[{type:'soldat',x:8,y:1},{type:'soldat',x:9,y:2},{type:'soldat',x:7,y:3},{type:'sanitater',x:10,y:2},{type:'pionier',x:11,y:4},{type:'panzer',x:10,y:5}],
+   mapData:genMap1(),width:15,height:11,
+   alliedStart:[{x:1,y:4},{x:2,y:4},{x:1,y:5},{x:2,y:5},{x:1,y:6},{x:2,y:6}]},
+
+  {id:1,name:'Operation Market Garden',theater:'NETHERLANDS — SEPT 1944',
+   desc:'Seize the bridges before the Wehrmacht can blow them. Speed is everything — you must cross the Rhine before nightfall.',
+   flavor:'Two bridges. Two chances. Miss either one and the whole operation collapses.',
+   difficulty:'★★☆ VETERAN',weather:'fog',permadeath:true,alliedSlots:7,
+   objectives:[{id:'bridge1',label:'Hold western bridge',type:'hold',tile:{x:6,y:4},turns:2,held:0},{id:'bridge2',label:'Hold eastern bridge',type:'hold',tile:{x:12,y:8},turns:2,held:0},{id:'eliminate',label:'Eliminate all Axis units',type:'eliminate'}],
+   axisForce:[{type:'soldat',x:10,y:1},{type:'soldat',x:11,y:2},{type:'scharfschutze',x:16,y:2},{type:'soldat',x:15,y:4},{type:'sanitater',x:14,y:5},{type:'pionier',x:13,y:6},{type:'panzer',x:15,y:8},{type:'soldat',x:9,y:9}],
+   mapData:genMap4(),width:18,height:13,
+   alliedStart:[{x:1,y:3},{x:2,y:3},{x:1,y:4},{x:2,y:4},{x:1,y:8},{x:2,y:8},{x:2,y:9}]},
+
+  {id:2,name:'Hürtgen Forest',theater:'GERMANY — NOV 1944',
+   desc:'Dense forest, fortified positions, and a German army that knows every tree. Advance carefully. Every shadow hides a rifle.',
+   flavor:'They called it the Death Factory. We called it Tuesday.',
+   difficulty:'★★☆ VETERAN',weather:'rain',permadeath:true,alliedSlots:7,
+   objectives:[{id:'eliminate',label:'Eliminate all Axis units',type:'eliminate'},{id:'survive',label:'Keep 3+ soldiers alive',type:'survive',minAlive:3}],
+   axisForce:[{type:'soldat',x:11,y:1},{type:'soldat',x:12,y:2},{type:'soldat',x:10,y:3},{type:'scharfschutze',x:13,y:2},{type:'pionier',x:12,y:4},{type:'sanitater',x:11,y:5},{type:'panzer',x:13,y:5},{type:'soldat',x:9,y:2}],
+   mapData:genMap2(),width:16,height:12,
+   alliedStart:[{x:1,y:4},{x:2,y:4},{x:1,y:5},{x:2,y:5},{x:1,y:6},{x:2,y:6},{x:1,y:3}]},
+
+  {id:3,name:'Monte Cassino',theater:'ITALY — FEB 1945',
+   desc:'The monastery looms over the valley like a fortress of God. The Germans have made it one of the Devil. Assault uphill through withering fire.',
+   flavor:'Every step costs something. At the summit, you will know the price.',
+   difficulty:'★★★ IRON',weather:'mud',permadeath:true,alliedSlots:8,
+   objectives:[{id:'bunker',label:'Capture the Monastery Bunker',type:'capture',tile:{x:8,y:3},captured:false},{id:'eliminate',label:'Eliminate all Axis units',type:'eliminate'},{id:'survive',label:'Keep 4+ soldiers alive',type:'survive',minAlive:4}],
+   axisForce:[{type:'soldat',x:7,y:2},{type:'soldat',x:9,y:2},{type:'scharfschutze',x:8,y:1},{type:'scharfschutze',x:10,y:1},{type:'soldat',x:5,y:4},{type:'soldat',x:11,y:4},{type:'sanitater',x:8,y:4},{type:'pionier',x:6,y:5},{type:'pionier',x:10,y:5},{type:'panzer',x:8,y:6}],
+   mapData:genMap5(),width:17,height:14,
+   alliedStart:[{x:1,y:11},{x:2,y:11},{x:1,y:12},{x:2,y:12},{x:1,y:10},{x:2,y:10},{x:3,y:11},{x:3,y:12}]},
+
+  {id:4,name:'Battle of the Bulge',theater:'ARDENNES — DEC 1944',
+   desc:'Germany\'s last major offensive has torn a hole in the Allied line. Freezing cold, snow-blind, and outnumbered — hold the line until reinforcements arrive.',
+   flavor:'Nuts. — Brig. Gen. Anthony McAuliffe, when asked to surrender.',
+   difficulty:'★★★ IRON',weather:'snow',permadeath:true,alliedSlots:8,
+   objectives:[{id:'survive',label:'Survive 6 turns',type:'survive_turns',turnsRequired:6,turnsSurvived:0},{id:'eliminate',label:'Eliminate all Axis units',type:'eliminate'}],
+   axisForce:[{type:'panzer',x:13,y:1},{type:'panzer',x:14,y:4},{type:'soldat',x:11,y:2},{type:'soldat',x:12,y:3},{type:'soldat',x:15,y:3},{type:'scharfschutze',x:16,y:2},{type:'scharfschutze',x:16,y:7},{type:'sanitater',x:13,y:5},{type:'pionier',x:11,y:6},{type:'pionier',x:15,y:6},{type:'soldat',x:14,y:8},{type:'soldat',x:12,y:8}],
+   mapData:genMap6(),width:18,height:13,
+   alliedStart:[{x:1,y:3},{x:2,y:3},{x:1,y:4},{x:2,y:4},{x:1,y:7},{x:2,y:7},{x:1,y:8},{x:2,y:8}]},
+
+  {id:5,name:'Berlin or Bust',theater:'GERMANY — APRIL 1945',
+   desc:'The Reich is crumbling. The Chancellery district is the final objective. Your veterans have carried this campaign on their backs. One more push.',
+   flavor:'For everyone who didn\'t make it this far. Finish it.',
+   difficulty:'★★★ IRON',weather:'night',permadeath:true,alliedSlots:9,
+   objectives:[{id:'eliminate',label:'Eliminate all Axis units',type:'eliminate'},{id:'bunker',label:'Capture the Command Bunker',type:'capture',tile:{x:13,y:5},captured:false},{id:'survive',label:'Keep 4+ soldiers alive',type:'survive',minAlive:4}],
+   axisForce:[{type:'soldat',x:12,y:1},{type:'soldat',x:13,y:2},{type:'soldat',x:11,y:3},{type:'scharfschutze',x:14,y:2},{type:'scharfschutze',x:14,y:6},{type:'pionier',x:12,y:4},{type:'sanitater',x:13,y:4},{type:'panzer',x:14,y:4},{type:'panzer',x:13,y:7},{type:'soldat',x:10,y:5},{type:'soldat',x:11,y:6}],
+   mapData:genMap3(),width:16,height:12,
+   alliedStart:[{x:1,y:4},{x:2,y:4},{x:1,y:5},{x:2,y:5},{x:1,y:6},{x:2,y:6},{x:1,y:3},{x:2,y:3},{x:3,y:5}]},
+];
+
+// ===== UNIT FACTORY =====
+let _uid=1;
+function mkUnit(type,x,y,side,name){
+  const d=UNIT_DEFS[type];
+  return{id:_uid++,type,name:name||(side==='allied'?ALLIED_NAMES[0]:AXIS_NAMES[0]),emoji:d.emoji,label:d.label,x,y,side,hp:d.hp,maxHp:d.hp,atk:d.atk,def:d.def,mov:d.mov,range:d.range,sight:d.sight,xp:0,level:1,moved:false,acted:false,alive:true,fortified:false,suppressed:false,traits:[],rosterId:null};
+}
+
+// ===== DEPLOY SCREEN =====
+let deployMissionData=null, deployCanvas=null, deployCtx=null;
+let deployedUnits={}; // slot index -> rosterIndex
+let dragUnit=null, dragOverTile=null;
+
+function openDeployScreen(missionData){
+  deployMissionData=JSON.parse(JSON.stringify(missionData));
+  deployedUnits={};
+  showScreen('deploy-screen');
+  document.getElementById('deploy-mission-num').textContent=`MISSION ${(missionData.id!==undefined?missionData.id+1:'CUSTOM')}`;
+  document.getElementById('deploy-mission-name').textContent=missionData.name;
+  document.getElementById('deploy-theater').textContent=missionData.theater||'CUSTOM THEATER';
+  document.getElementById('deploy-desc').textContent=missionData.desc||'';
+  document.getElementById('deploy-theater-label').textContent=`DRAG SOLDIERS TO BLUE DEPLOYMENT TILES`;
+  document.getElementById('deploy-max').textContent=missionData.alliedSlots;
+  const wd=WEATHER_DEFS[missionData.weather||'clear'];
+  const wbadge=document.getElementById('deploy-weather-badge');
+  wbadge.textContent=`${wd.icon} ${wd.label.toUpperCase()}`;
+  const wcolors={clear:'var(--gold)',rain:'#4a8ec0',snow:'#b0c8e0',fog:'#8a9a7a',night:'#6a6aaa',mud:'#8a6040'};
+  wbadge.style.color=wcolors[missionData.weather||'clear']||'var(--gold)';
+  wbadge.style.borderColor=wcolors[missionData.weather||'clear']||'var(--gold)';
+
+  const objEl=document.getElementById('deploy-objectives');
+  objEl.innerHTML=(missionData.objectives||[]).map(o=>`<div class="mission-obj">▸ <span>Objective:</span> ${o.label}</div>`).join('');
+
+  renderDeployRoster();
+  setupDeployCanvas();
+}
+
+function renderDeployRoster(){
+  const el=document.getElementById('deploy-roster-list');
+  const alive=campaign.roster.filter(u=>u.alive!==false);
+  el.innerHTML='';
+  alive.forEach((u,i)=>{
+    const div=document.createElement('div');
+    div.className='deploy-unit-card';
+    div.dataset.rosterId=u.rosterId;
+    div.dataset.idx=i;
+    div.innerHTML=`<div class="du-lv">Lv${u.level}</div><div class="du-name">${u.emoji} ${u.name}</div><div class="du-class">${u.label.toUpperCase()}</div><div class="du-stats">ATK ${u.atk} · DEF ${u.def} · HP ${u.hp||u.maxHp}/${u.maxHp}</div>`;
+    div.draggable=true;
+    div.addEventListener('dragstart',e=>{
+      dragUnit=u;
+      div.classList.add('dragging');
+      e.dataTransfer.effectAllowed='move';
+    });
+    div.addEventListener('dragend',()=>div.classList.remove('dragging'));
+    el.appendChild(div);
+  });
+}
+
+function setupDeployCanvas(){
+  deployCanvas=document.getElementById('deploy-canvas');
+  const DTILE=36;
+  const W=deployMissionData.width, H=deployMissionData.height;
+  deployCanvas.width=W*DTILE; deployCanvas.height=H*DTILE;
+  deployCtx=deployCanvas.getContext('2d');
+
+  deployCanvas.addEventListener('dragover',e=>{
+    e.preventDefault();
+    const rect=deployCanvas.getBoundingClientRect();
+    const tx=Math.floor((e.clientX-rect.left)/DTILE), ty=Math.floor((e.clientY-rect.top)/DTILE);
+    dragOverTile={x:tx,y:ty};
+    drawDeployMap(DTILE);
+  });
+  deployCanvas.addEventListener('drop',e=>{
+    e.preventDefault();
+    const rect=deployCanvas.getBoundingClientRect();
+    const tx=Math.floor((e.clientX-rect.left)/DTILE), ty=Math.floor((e.clientY-rect.top)/DTILE);
+    const starts=deployMissionData.alliedStart||[];
+    const slotIdx=starts.findIndex(s=>s.x===tx&&s.y===ty);
+    if(slotIdx>=0 && dragUnit){
+      // check not already deployed elsewhere
+      Object.keys(deployedUnits).forEach(k=>{if(deployedUnits[k]===dragUnit.rosterId)delete deployedUnits[k];});
+      deployedUnits[slotIdx]=dragUnit.rosterId;
+      dragUnit=null; dragOverTile=null;
+      drawDeployMap(DTILE);
+      document.getElementById('deploy-count').textContent=Object.keys(deployedUnits).length;
+    }
+  });
+  // click on deployed unit to remove
+  deployCanvas.addEventListener('click',e=>{
+    const rect=deployCanvas.getBoundingClientRect();
+    const tx=Math.floor((e.clientX-rect.left)/DTILE), ty=Math.floor((e.clientY-rect.top)/DTILE);
+    const starts=deployMissionData.alliedStart||[];
+    const slotIdx=starts.findIndex(s=>s.x===tx&&s.y===ty);
+    if(slotIdx>=0 && deployedUnits[slotIdx]!==undefined){
+      delete deployedUnits[slotIdx];
+      drawDeployMap(DTILE);
+      document.getElementById('deploy-count').textContent=Object.keys(deployedUnits).length;
+    }
+  });
+  drawDeployMap(DTILE);
+}
+
+function drawDeployMap(DTILE){
+  if(!deployCtx||!deployMissionData)return;
+  const W=deployMissionData.width,H=deployMissionData.height;
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const tKey=deployMissionData.mapData[y][x];
+      const t=TERRAIN[tKey]||TERRAIN.PLAINS;
+      deployCtx.fillStyle=t.color;
+      deployCtx.fillRect(x*DTILE,y*DTILE,DTILE,DTILE);
+      deployCtx.font=`${Math.floor(DTILE*.4)}px serif`;
+      deployCtx.textAlign='center';deployCtx.textBaseline='middle';
+      deployCtx.globalAlpha=.45;deployCtx.fillText(t.emoji,x*DTILE+DTILE/2,y*DTILE+DTILE/2);
+      deployCtx.globalAlpha=1;
+      deployCtx.strokeStyle='rgba(0,0,0,.3)';deployCtx.lineWidth=1;
+      deployCtx.strokeRect(x*DTILE+.5,y*DTILE+.5,DTILE-1,DTILE-1);
+    }
+  }
+  // draw start slots
+  const starts=deployMissionData.alliedStart||[];
+  starts.forEach((s,i)=>{
+    const isDragOver=dragOverTile&&dragOverTile.x===s.x&&dragOverTile.y===s.y;
+    deployCtx.fillStyle=isDragOver?'rgba(80,160,220,.7)':'rgba(60,110,180,.45)';
+    deployCtx.fillRect(s.x*DTILE,s.y*DTILE,DTILE,DTILE);
+    deployCtx.strokeStyle=isDragOver?'#80c0ff':'#4a8ec0';
+    deployCtx.lineWidth=2;
+    deployCtx.strokeRect(s.x*DTILE+1,s.y*DTILE+1,DTILE-2,DTILE-2);
+    // if unit placed
+    if(deployedUnits[i]!==undefined){
+      const u=campaign.roster.find(r=>r.rosterId===deployedUnits[i]);
+      if(u){
+        deployCtx.fillStyle='rgba(40,80,120,.9)';
+        deployCtx.beginPath();deployCtx.arc(s.x*DTILE+DTILE/2,s.y*DTILE+DTILE/2,DTILE/2-4,0,Math.PI*2);deployCtx.fill();
+        deployCtx.font=`${Math.floor(DTILE*.38)}px serif`;deployCtx.textAlign='center';deployCtx.textBaseline='middle';
+        deployCtx.globalAlpha=1;deployCtx.fillText(u.emoji,s.x*DTILE+DTILE/2,s.y*DTILE+DTILE/2);
+      }
+    }
+  });
+  // draw axis units
+  (deployMissionData.axisForce||[]).forEach(af=>{
+    const d=UNIT_DEFS[af.type];if(!d)return;
+    deployCtx.fillStyle='rgba(120,40,40,.7)';
+    deployCtx.beginPath();deployCtx.arc(af.x*DTILE+DTILE/2,af.y*DTILE+DTILE/2,DTILE/2-6,0,Math.PI*2);deployCtx.fill();
+    deployCtx.font=`${Math.floor(DTILE*.35)}px serif`;deployCtx.textAlign='center';deployCtx.textBaseline='middle';
+    deployCtx.fillText(d.emoji,af.x*DTILE+DTILE/2,af.y*DTILE+DTILE/2);
+  });
+}
+
+function launchMission(){
+  if(Object.keys(deployedUnits).length===0){
+    // auto-fill empty slots
+    const alive=campaign.roster.filter(u=>u.alive!==false);
+    const maxSlots=deployMissionData.alliedSlots;
+    alive.slice(0,maxSlots).forEach((u,i)=>{deployedUnits[i]=u.rosterId;});
+  }
+  _startMission(deployMissionData, deployedUnits);
+}
+
+// ===== START MISSION =====
+function _startMission(missionData, slotMap){
+  currentMission=JSON.parse(JSON.stringify(missionData));
+  const wKey=currentMission.weather||'clear';
+  const weatherDef=WEATHER_DEFS[wKey]||WEATHER_DEFS.clear;
+
+  G={missionId:currentMission.id,mapData:currentMission.mapData,W:currentMission.width,H:currentMission.height,
+     units:[],mines:[],objectives:currentMission.objectives.map(o=>({...o})),
+     turn:1,phase:'allied',selected:null,highlightMove:[],highlightAttack:[],highlightHeal:[],
+     activeMode:null,over:false,initiativeOrder:[],initiativeIdx:0,
+     weather:wKey,weatherDef,snipeMode:false,suppressMode:false,bombardMode:false};
+
+  // Place allied from deployment
+  const starts=currentMission.alliedStart||[];
+  Object.entries(slotMap||{}).forEach(([slotIdx,rosterId])=>{
+    const r=campaign.roster.find(u=>u.rosterId===rosterId);
+    if(!r||r.alive===false)return;
+    const pos=starts[slotIdx]||{x:1+Number(slotIdx),y:5};
+    G.units.push({...r,x:pos.x,y:pos.y,moved:false,acted:false,fortified:false,suppressed:false});
+  });
+
+  // Place axis
+  currentMission.axisForce.forEach((af,i)=>{
+    const u=mkUnit(af.type,af.x,af.y,'axis',AXIS_NAMES[i%AXIS_NAMES.length]);
+    G.units.push(u);
+  });
+
+  buildInitOrder();
+  showScreen('game-screen');
+  document.getElementById('mission-title-small').textContent=currentMission.name;
+  updateWeatherUI();
+  setupGameCanvas();
+  renderAll();
+  addLog(`▶ ${currentMission.name} — ${weatherDef.icon} ${weatherDef.label}`,'neutral');
+  weatherParticles=[];
+  if(wKey!=='clear'&&wKey!=='mud')initWeatherParticles();
+}
+
+function updateWeatherUI(){
+  const wd=G.weatherDef||WEATHER_DEFS.clear;
+  const colors={clear:'var(--gold)',rain:'#4a8ec0',snow:'#c0d8f0',fog:'#8a9a7a',night:'#8080c0',mud:'#8a6040'};
+  const c=colors[G.weather]||'var(--gold)';
+  document.getElementById('weather-bar').textContent=`${wd.icon} ${wd.label}`;
+  document.getElementById('weather-bar').style.borderColor=c;
+  document.getElementById('weather-top-stat').textContent=`${wd.icon} ${wd.label.toUpperCase()}`;
+  document.getElementById('weather-top-stat').style.color=c;
+}
+
+function buildInitOrder(){
+  G.initiativeOrder=G.units.filter(u=>u.alive).map(u=>u.id)
+    .sort(()=>Math.random()-.5);
+  G.initiativeIdx=0;
+}
+
+// ===== CANVAS =====
+let canvas,ctx,fogCanvas,fogCtx,weatherCanvas,weatherCtx,nightCanvas,nightCtx;
+function setupGameCanvas(){
+  canvas=document.getElementById('game-canvas');
+  fogCanvas=document.getElementById('fog-canvas');
+  weatherCanvas=document.getElementById('weather-canvas');
+  nightCanvas=document.getElementById('night-canvas');
+  [canvas,fogCanvas,weatherCanvas,nightCanvas].forEach(c=>{c.width=G.W*TILE;c.height=G.H*TILE;});
+  ctx=canvas.getContext('2d');
+  fogCtx=fogCanvas.getContext('2d');
+  weatherCtx=weatherCanvas.getContext('2d');
+  nightCtx=nightCanvas.getContext('2d');
+  reattachGameClick();
+  if(G.weather!=='clear'&&G.weather!=='mud')requestAnimationFrame(animateWeather);
+}
+
+// ===== WEATHER PARTICLES =====
+function initWeatherParticles(){
+  weatherParticles=[];
+  const count={rain:120,snow:80,fog:30}[G.weather]||0;
+  for(let i=0;i<count;i++){
+    weatherParticles.push({
+      x:Math.random()*G.W*TILE, y:Math.random()*G.H*TILE,
+      speed:G.weather==='rain'?6+Math.random()*4:1+Math.random()*2,
+      drift:G.weather==='rain'?1:Math.random()*.5-.25,
+      size:G.weather==='snow'?2+Math.random()*2:1,
+      alpha:G.weather==='fog'?.08+Math.random()*.1:.3+Math.random()*.4,
+      r:G.weather==='fog'?40+Math.random()*80:null
+    });
+  }
+}
+
+let _weatherFrame=0;
+function animateWeather(){
+  if(!weatherCtx||G.over)return;
+  weatherCtx.clearRect(0,0,G.W*TILE,G.H*TILE);
+  const W=G.W*TILE,H=G.H*TILE;
+
+  if(G.weather==='rain'){
+    weatherCtx.strokeStyle='rgba(140,180,220,.55)';weatherCtx.lineWidth=1;
+    weatherParticles.forEach(p=>{
+      weatherCtx.beginPath();weatherCtx.moveTo(p.x,p.y);weatherCtx.lineTo(p.x+p.drift*3,p.y+10);weatherCtx.stroke();
+      p.y+=p.speed;p.x+=p.drift;
+      if(p.y>H){p.y=-10;p.x=Math.random()*W;}
+    });
+  } else if(G.weather==='snow'){
+    weatherCtx.fillStyle='rgba(220,235,255,.75)';
+    weatherParticles.forEach(p=>{
+      weatherCtx.beginPath();weatherCtx.arc(p.x,p.y,p.size,0,Math.PI*2);weatherCtx.fill();
+      p.y+=p.speed;p.x+=Math.sin(_weatherFrame*.02+p.x*.01)*p.speed*.5;
+      if(p.y>H){p.y=-5;p.x=Math.random()*W;}
+    });
+  } else if(G.weather==='fog'){
+    weatherParticles.forEach(p=>{
+      const grd=weatherCtx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+      grd.addColorStop(0,`rgba(180,200,160,${p.alpha})`);grd.addColorStop(1,'rgba(0,0,0,0)');
+      weatherCtx.fillStyle=grd;weatherCtx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);
+      p.x+=Math.sin(_weatherFrame*.005)*0.4;p.y+=Math.cos(_weatherFrame*.004)*0.3;
+      if(p.x<-p.r)p.x=W+p.r;if(p.x>W+p.r)p.x=-p.r;
+    });
+  }
+  _weatherFrame++;
+  requestAnimationFrame(animateWeather);
+}
+
+// Night overlay
+function drawNightOverlay(){
+  if(!nightCtx)return;
+  nightCtx.clearRect(0,0,G.W*TILE,G.H*TILE);
+  if(G.weather!=='night')return;
+  nightCtx.fillStyle='rgba(5,5,20,.62)';
+  nightCtx.fillRect(0,0,G.W*TILE,G.H*TILE);
+  // spotlight around each allied unit
+  G.units.filter(u=>u.alive&&u.side==='allied').forEach(u=>{
+    const cx=u.x*TILE+TILE/2,cy=u.y*TILE+TILE/2;
+    const r=(u.sight+1)*TILE*.7;
+    const grd=nightCtx.createRadialGradient(cx,cy,0,cx,cy,r);
+    grd.addColorStop(0,'rgba(5,5,20,0)');grd.addColorStop(.6,'rgba(5,5,20,0)');grd.addColorStop(1,'rgba(5,5,20,.62)');
+    nightCtx.fillStyle=grd;
+    nightCtx.beginPath();nightCtx.arc(cx,cy,r,0,Math.PI*2);
+    nightCtx.fill();
+  });
+}
+
+// ===== RENDER =====
+function renderAll(){
+  if(!ctx)return;
+  drawMap();drawHighlights();drawMines();drawUnits();drawNightOverlay();drawFog();updateUI();
+}
+
+function drawMap(){
+  for(let y=0;y<G.H;y++){
+    for(let x=0;x<G.W;x++){
+      const tKey=G.mapData[y][x];const t=TERRAIN[tKey]||TERRAIN.PLAINS;
+      ctx.fillStyle=t.color;ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+      // weather tint
+      const wd=G.weatherDef;
+      if(wd&&wd.color){ctx.fillStyle=wd.color;ctx.globalAlpha=.12;ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.globalAlpha=1;}
+      ctx.globalAlpha=.5;ctx.font=`${Math.floor(TILE*.42)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle='#fff';ctx.fillText(t.emoji,x*TILE+TILE/2,y*TILE+TILE/2+2);
+      ctx.globalAlpha=1;
+      ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.strokeRect(x*TILE+.5,y*TILE+.5,TILE-1,TILE-1);
+      // objective markers
+      G.objectives.forEach(obj=>{
+        if(obj.tile&&obj.tile.x===x&&obj.tile.y===y){
+          ctx.strokeStyle=obj.captured?'#4a9a4a':'#d4a843';ctx.lineWidth=3;ctx.strokeRect(x*TILE+2,y*TILE+2,TILE-4,TILE-4);
+        }
+      });
+    }
+  }
+}
+
+function drawHighlights(){
+  G.highlightMove.forEach(({x,y})=>{ctx.fillStyle='rgba(80,160,80,.42)';ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.strokeStyle='#50a050';ctx.lineWidth=2;ctx.strokeRect(x*TILE+1,y*TILE+1,TILE-2,TILE-2);});
+  G.highlightAttack.forEach(({x,y})=>{ctx.fillStyle='rgba(200,60,60,.42)';ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.strokeStyle='#c04040';ctx.lineWidth=2;ctx.strokeRect(x*TILE+1,y*TILE+1,TILE-2,TILE-2);});
+  G.highlightHeal.forEach(({x,y})=>{ctx.fillStyle='rgba(220,180,60,.42)';ctx.fillRect(x*TILE,y*TILE,TILE,TILE);ctx.strokeStyle='#d4b040';ctx.lineWidth=2;ctx.strokeRect(x*TILE+1,y*TILE+1,TILE-2,TILE-2);});
+}
+
+function drawMines(){G.mines.forEach(m=>{if(!fogEnabled||alliedCanSee(m.x,m.y)){ctx.font=`${Math.floor(TILE*.4)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=.8;ctx.fillText('💣',m.x*TILE+TILE/2,m.y*TILE+TILE/2);ctx.globalAlpha=1;}});}
+
+function drawUnits(){
+  G.units.forEach(u=>{
+    if(!u.alive)return;
+    if(fogEnabled&&u.side==='axis'&&!alliedCanSee(u.x,u.y))return;
+    const px=u.x*TILE,py=u.y*TILE,sel=G.selected&&G.selected.id===u.id;
+    ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(px+TILE/2,py+TILE-6,TILE/2-6,5,0,0,Math.PI*2);ctx.fill();
+    if(sel){ctx.strokeStyle='#d4a843';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,TILE/2-4,0,Math.PI*2);ctx.stroke();}
+    ctx.fillStyle=u.side==='allied'?'rgba(40,80,120,.85)':'rgba(120,40,40,.85)';
+    ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2-2,TILE/2-8,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=u.side==='allied'?'#4a8ec0':'#c0392b';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.font=`${Math.floor(TILE*.4)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.globalAlpha=(u.moved&&u.acted)?.5:1;ctx.fillText(u.emoji,px+TILE/2,py+TILE/2-2);ctx.globalAlpha=1;
+    const hp=u.hp/u.maxHp;
+    ctx.fillStyle='#111';ctx.fillRect(px+4,py+TILE-12,TILE-8,5);
+    ctx.fillStyle=hp>.6?'#4a9a4a':hp>.3?'#c8a030':'#c0392b';ctx.fillRect(px+4,py+TILE-12,(TILE-8)*hp,5);
+    if(u.level>1){ctx.font='9px Share Tech Mono';ctx.fillStyle='#d4a843';ctx.textAlign='right';ctx.fillText(`L${u.level}`,px+TILE-3,py+9);}
+    if(u.fortified){ctx.font='10px serif';ctx.textAlign='left';ctx.fillText('🛡️',px+2,py+10);}
+    if(u.suppressed){ctx.font='10px serif';ctx.fillText('💫',px+2,py+22);}
+  });
+}
+
+function drawFog(){
+  if(!fogEnabled){fogCtx.clearRect(0,0,fogCanvas.width,fogCanvas.height);return;}
+  fogCtx.clearRect(0,0,fogCanvas.width,fogCanvas.height);
+  const vis=new Set();
+  G.units.filter(u=>u.alive&&u.side==='allied').forEach(u=>{
+    const s=Math.max(1,(u.sight||4)+(u.level>3?1:0)+(G.weatherDef?G.weatherDef.sightMod:0));
+    for(let dy=-s;dy<=s;dy++)for(let dx=-s;dx<=s;dx++)if(Math.abs(dx)+Math.abs(dy)<=s)vis.add(`${u.x+dx},${u.y+dy}`);
+  });
+  for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++)if(!vis.has(`${x},${y}`)){fogCtx.fillStyle='rgba(10,12,8,.78)';fogCtx.fillRect(x*TILE,y*TILE,TILE,TILE);}
+}
+
+function alliedCanSee(x,y){
+  return G.units.filter(u=>u.alive&&u.side==='allied').some(u=>{
+    const s=Math.max(1,(u.sight||4)+(u.level>3?1:0)+(G.weatherDef?G.weatherDef.sightMod:0));
+    return Math.abs(u.x-x)+Math.abs(u.y-y)<=s;
+  });
+}
+
+// ===== UI =====
+function updateUI(){
+  document.getElementById('turn-display').textContent=G.turn;
+  document.getElementById('allied-count').textContent=G.units.filter(u=>u.alive&&u.side==='allied').length;
+  document.getElementById('axis-count').textContent=G.units.filter(u=>u.alive&&u.side==='axis').length;
+  const bar=document.getElementById('initiative-bar');bar.innerHTML='';
+  G.initiativeOrder.forEach((uid,idx)=>{
+    const u=G.units.find(u=>u.id===uid);if(!u)return;
+    const div=document.createElement('div');
+    div.className=`init-unit ${u.side} ${!u.alive?'dead':''}`;
+    const hp=u.hp/u.maxHp;const hpc=hp>.6?'#4a9a4a':hp>.3?'#c8a030':'#c0392b';
+    div.innerHTML=`<span class="init-icon">${u.emoji}</span><span class="init-name">${(u.name.split(' ')[1]||u.name)}</span><div class="init-hp-bar"><div class="init-hp-fill" style="width:${hp*100}%;background:${hpc}"></div></div>`;
+    bar.appendChild(div);
+  });
+  updateUnitDetail();updateObjectivesDisplay();updateActionPanel();updateEnemyList();
+}
+
+function updateUnitDetail(){
+  const u=G.selected,el=document.getElementById('unit-info-content');
+  if(!u){el.innerHTML='<div style="color:var(--olive-light);font-size:11px;">Click a unit to inspect</div>';return;}
+  const hp=u.hp/u.maxHp,hpc=hp>.6?'#4a9a4a':hp>.3?'#c8a030':'#c0392b';
+  const xn=xpForNextLevel(u.level),xc=xpForNextLevel(u.level-1)||0;
+  const xp=xn>xc?(u.xp-xc)/(xn-xc):1;
+  el.innerHTML=`<div class="unit-detail-name">${u.name}</div><div class="unit-detail-class">${u.label.toUpperCase()} · LV ${u.level}</div>
+  <div class="hp-bar-big"><div class="hp-bar-fill" style="width:${hp*100}%;background:${hpc}"></div></div>
+  <div style="font-size:10px;color:var(--olive-light);margin-bottom:6px;">HP ${u.hp}/${u.maxHp}</div>
+  <div class="stat-row"><span class="stat-label">ATK</span><span class="stat-val">${u.atk}</span></div>
+  <div class="stat-row"><span class="stat-label">DEF</span><span class="stat-val">${u.def}${u.fortified?' (+3)':''}</span></div>
+  <div class="stat-row"><span class="stat-label">MOV</span><span class="stat-val">${u.mov}</span></div>
+  <div class="stat-row"><span class="stat-label">RNG</span><span class="stat-val">${u.range}</span></div>
+  <div class="stat-row"><span class="stat-label">XP</span><span class="stat-val">${u.xp}/${xn}</span></div>
+  <div class="xp-bar-wrap"><div class="xp-bar"><div class="xp-bar-fill" style="width:${xp*100}%"></div></div></div>
+  <div style="margin-top:6px;">${u.fortified?'<span class="trait-badge">FORTIFIED</span>':''}${u.suppressed?'<span class="trait-badge" style="color:var(--rust-bright);border-color:var(--rust-bright)">SUPPRESSED</span>':''}</div>`;
+}
+
+function updateObjectivesDisplay(){
+  document.getElementById('objectives-list').innerHTML=G.objectives.map(o=>{
+    let label=o.label;if(o.type==='hold')label+=` (${o.held||0}/3)`;
+    return `<div class="objective-item ${o.completed?'done':''} ${o.failed?'fail':''}">${label}</div>`;
+  }).join('');
+}
+
+function updateActionPanel(){
+  const el=document.getElementById('action-panel');el.innerHTML='';
+  const u=G.selected;
+  if(!u||u.side!=='allied'||!u.alive||G.phase!=='allied'){
+    el.innerHTML=`<button class="end-turn-btn" onclick="endAlliedTurn()">END TURN</button>`;return;
+  }
+  const mb=`<button class="action-btn${u.moved?' used':''}" ${u.moved?'disabled':''} onclick="activateMove(G.selected)">⬛ MOVE</button>`;
+  let ab='';
+  if(u.type==='medic'||u.type==='sanitater')
+    ab=`<button class="action-btn${u.acted?' used':''}" ${u.acted?'disabled':''} onclick="activateHeal(G.selected)">➕ HEAL ALLY</button>`;
+  else
+    ab=`<button class="action-btn${u.acted?' used':''}" ${u.acted?'disabled':''} onclick="activateAttack(G.selected)">⚔️ ATTACK</button>`;
+  const specLabels={suppress:'💥 SUPPRESS',snipe:'🎯 SNIPE',heal:'➕ HEAL',bombard:'💣 BOMBARD',fortify:'🛡️ FORTIFY',mine:'💣 LAY MINE'};
+  const sl=specLabels[UNIT_DEFS[u.type]?.special]||'★ ABILITY';
+  const sb=`<button class="action-btn${u.acted?' used':''}" ${u.acted?'disabled':''} onclick="useSpecial(G.selected)">${sl}</button>`;
+  const wb=`<button class="action-btn" onclick="waitUnit()">⏳ WAIT</button>`;
+  const eb=`<button class="end-turn-btn" onclick="endAlliedTurn()">END TURN</button>`;
+  el.innerHTML=mb+ab+sb+wb+eb;
+}
+
+function waitUnit(){if(G.selected){G.selected.moved=true;G.selected.acted=true;clearHL();G.selected=null;renderAll();}}
+
+function updateEnemyList(){
+  const el=document.getElementById('enemy-list');
+  const axis=G.units.filter(u=>u.alive&&u.side==='axis');
+  if(!axis.length){el.innerHTML='<div style="color:#4a9a4a;font-size:11px;">All clear</div>';return;}
+  el.innerHTML=axis.map(u=>{
+    if(fogEnabled&&!alliedCanSee(u.x,u.y))return`<div class="enemy-mini"><span>${u.emoji}</span><span style="color:var(--olive-light);font-size:10px;">??? hidden</span></div>`;
+    const p=u.hp/u.maxHp;
+    return`<div class="enemy-mini"><span>${u.emoji}</span><span style="color:var(--khaki);font-size:10px;">${(u.name.split(' ')[1]||u.name)}</span><div class="enemy-mini-hp"><div class="enemy-mini-hp-fill" style="width:${p*100}%"></div></div></div>`;
+  }).join('');
+}
+
+// ===== HOVER =====
+function onCanvasHover(e){
+  const r=canvas.getBoundingClientRect(),tx=Math.floor((e.clientX-r.left)/TILE),ty=Math.floor((e.clientY-r.top)/TILE);
+  if(tx<0||ty<0||tx>=G.W||ty>=G.H)return;
+  const t=TERRAIN[G.mapData[ty][tx]]||TERRAIN.PLAINS;
+  document.getElementById('terrain-icon').textContent=t.emoji;
+  document.getElementById('terrain-name').textContent=t.label;
+  document.getElementById('terrain-move').textContent=t.move>=99?'Impassable':t.move;
+  document.getElementById('terrain-def').textContent=(t.def>=0?'+':'')+t.def;
+  document.getElementById('terrain-hit').textContent=(t.hit>=0?'+':'')+t.hit+'%';
+}
+
+// ===== GAME CLICK =====
+function reattachGameClick(){
+  if(!canvas)return;
+  canvas.onclick=gameClick;canvas.onmousemove=onCanvasHover;
+}
+
+function gameClick(e){
+  if(G.over||G.phase!=='allied')return;
+  const r=canvas.getBoundingClientRect(),tx=Math.floor((e.clientX-r.left)/TILE),ty=Math.floor((e.clientY-r.top)/TILE);
+  if(tx<0||ty<0||tx>=G.W||ty>=G.H)return;
+  const cu=G.units.find(u=>u.alive&&u.x===tx&&u.y===ty);
+
+  // special modes
+  if(G.snipeMode||G.suppressMode||G.bombardMode){
+    const inA=G.highlightAttack.some(h=>h.x===tx&&h.y===ty);
+    if(G.snipeMode){
+      const t=G.units.find(u=>u.alive&&u.x===tx&&u.y===ty&&u.side==='axis');
+      if(inA&&t){const o=G.selected.atk;G.selected.atk=Math.round(o*1.6);doAttack(G.selected,t,false,true);G.selected.atk=o;}
+      G.snipeMode=false;
+    } else if(G.suppressMode){
+      const t=G.units.find(u=>u.alive&&u.x===tx&&u.y===ty&&u.side==='axis');
+      if(inA&&t){doAttack(G.selected,t,false,false);if(t.alive){t.suppressed=true;addLog(`${t.name} suppressed!`,'good');}}
+      G.suppressMode=false;
+    } else if(G.bombardMode){
+      if(inA){
+        const att=G.selected;
+        G.units.filter(u=>u.alive&&u.side==='axis'&&Math.abs(u.x-tx)<=1&&Math.abs(u.y-ty)<=1).forEach(t=>doAttack({...att,atk:Math.round(att.atk*.7)},t,false,true));
+        att.acted=true;
+      }
+      G.bombardMode=false;
+    }
+    clearHL();G.activeMode=null;renderAll();return;
+  }
+
+  if(G.activeMode==='move'){
+    if(G.highlightMove.some(h=>h.x===tx&&h.y===ty))doMove(G.selected,tx,ty);
+    else if(cu&&cu.side==='allied'){G.selected=cu;activateMove(cu);}
+    else{clearHL();G.activeMode=null;}
+  } else if(G.activeMode==='attack'){
+    if(G.highlightAttack.some(h=>h.x===tx&&h.y===ty)&&cu&&cu.side==='axis')doAttack(G.selected,cu,false);
+    else{clearHL();G.activeMode=null;}
+  } else if(G.activeMode==='heal'){
+    if(G.highlightHeal.some(h=>h.x===tx&&h.y===ty)&&cu&&cu.side==='allied')doHeal(G.selected,cu);
+    else{clearHL();G.activeMode=null;}
+  } else {
+    if(cu){G.selected=cu;clearHL();G.activeMode=null;sfx('select');}
+  }
+  renderAll();
+}
+
+// ===== MOVE =====
+function activateMove(u){if(u.moved)return;G.activeMode='move';G.highlightMove=getMoveTiles(u);G.highlightAttack=[];G.highlightHeal=[];renderAll();}
+function getMoveTiles(u){
+  const tiles=[],vis={},wd=G.weatherDef||{movMod:0};
+  const q=[{x:u.x,y:u.y,mp:u.mov}];vis[`${u.x},${u.y}`]=true;
+  while(q.length){
+    const{x,y,mp}=q.shift();
+    [{dx:1,dy:0},{dx:-1,dy:0},{dx:0,dy:1},{dx:0,dy:-1}].forEach(({dx,dy})=>{
+      const nx=x+dx,ny=y+dy,key=`${nx},${ny}`;
+      if(nx<0||ny<0||nx>=G.W||ny>=G.H||vis[key])return;
+      const t=TERRAIN[G.mapData[ny][nx]]||TERRAIN.PLAINS;
+      if(t.move>=99)return;
+      if(G.units.find(u2=>u2.alive&&u2.x===nx&&u2.y===ny&&u2.side==='axis'))return;
+      const cost=t.move+wd.movMod;
+      if(mp-cost>=0){
+        vis[key]=true;
+        if(!G.units.find(u2=>u2.alive&&u2.x===nx&&u2.y===ny&&u2.side==='allied'))tiles.push({x:nx,y:ny});
+        q.push({x:nx,y:ny,mp:mp-cost});
+      }
+    });
+  }
+  return tiles;
+}
+function doMove(u,tx,ty){u.x=tx;u.y=ty;u.moved=true;u.fortified=false;clearHL();G.activeMode=null;sfx('move');addLog(`${u.name} moved.`);checkMine(u);renderAll();}
+function checkMine(u){
+  const mi=G.mines.findIndex(m=>m.x===u.x&&m.y===u.y);
+  if(mi>=0){G.mines.splice(mi,1);const d=8+Math.floor(Math.random()*8);u.hp=Math.max(0,u.hp-d);sfx('mine');spawnFloat(u.x,u.y,`-${d}💣`,'#f0a020');addLog(`💣 ${u.name} hit a mine! -${d} HP`,'bad');if(u.hp<=0)killUnit(u);}
+}
+
+// ===== ATTACK =====
+function activateAttack(u){if(u.acted)return;G.activeMode='attack';G.highlightAttack=getAtkTiles(u);G.highlightMove=[];G.highlightHeal=[];renderAll();}
+function getAtkTiles(u){
+  const tiles=[];
+  for(let dy=-u.range;dy<=u.range;dy++)for(let dx=-u.range;dx<=u.range;dx++){
+    if(Math.abs(dx)+Math.abs(dy)>u.range)continue;
+    const nx=u.x+dx,ny=u.y+dy;
+    if(nx<0||ny<0||nx>=G.W||ny>=G.H)continue;
+    if(G.units.find(e=>e.alive&&e.x===nx&&e.y===ny&&e.side!==u.side))tiles.push({x:nx,y:ny});
+  }
+  return tiles;
+}
+function doAttack(atk,def,isAxis,isSpec=false){
+  const dt=TERRAIN[G.mapData[def.y][def.x]]||TERRAIN.PLAINS;
+  const wd=G.weatherDef||{hitMod:0};
+  const td=def.def+dt.def+(def.fortified?3:0);
+  let dmg=Math.max(1,atk.atk-td+Math.floor(Math.random()*5)-2);
+  if(atk.suppressed)dmg=Math.max(1,Math.floor(dmg*.6));
+  const hitC=Math.min(95,Math.max(10,85+dt.hit+wd.hitMod));
+  if(Math.random()*100>hitC){spawnFloat(def.x,def.y,'MISS','#888');addLog(`${atk.name} missed.`);sfx('attack');}
+  else{
+    const crit=!isSpec&&Math.random()<.1;
+    if(crit)dmg=Math.floor(dmg*1.8);
+    def.hp=Math.max(0,def.hp-dmg);
+    sfx(def.hp<=0?'kill':'hit');
+    spawnFloat(def.x,def.y,crit?`💥${dmg}`:`-${dmg}`,crit?'#ffdd44':atk.side==='allied'?'#f05050':'#50a0f0');
+    addLog(`${atk.name} hit ${def.name} for ${dmg}${crit?' (CRIT!)':''}.`,atk.side==='allied'?'good':'bad');
+    grantXP(atk,10);
+    if(def.fortified)def.fortified=false;
+    if(def.hp<=0){killUnit(def);grantXP(atk,UNIT_DEFS[def.type]?.xpKill||25);addLog(`☠ ${def.name} eliminated!`,atk.side==='allied'?'good':'bad');}
+  }
+  if(!isAxis){atk.acted=true;clearHL();G.activeMode=null;}
+  checkWinLoss();renderAll();
+}
+
+// ===== HEAL =====
+function activateHeal(u){
+  if(u.acted)return;G.activeMode='heal';G.highlightHeal=[];G.highlightAttack=[];G.highlightMove=[];
+  [{dx:1,dy:0},{dx:-1,dy:0},{dx:0,dy:1},{dx:0,dy:-1},{dx:0,dy:0}].forEach(({dx,dy})=>{
+    const nx=u.x+dx,ny=u.y+dy;
+    const a=G.units.find(a=>a.alive&&a.x===nx&&a.y===ny&&a.side==='allied'&&a.id!==u.id);
+    if(a&&a.hp<a.maxHp)G.highlightHeal.push({x:nx,y:ny});
+  });
+  renderAll();
+}
+function doHeal(h,t){
+  const amt=8+h.level*2+Math.floor(Math.random()*5);const actual=Math.min(amt,t.maxHp-t.hp);
+  t.hp+=actual;sfx('heal');spawnFloat(t.x,t.y,`+${actual}`,'#50cc50');
+  addLog(`${h.name} healed ${t.name} for ${actual} HP.`,'good');grantXP(h,15);
+  h.acted=true;clearHL();G.activeMode=null;renderAll();
+}
+
+// ===== SPECIALS =====
+function useSpecial(u){
+  const spec=UNIT_DEFS[u.type]?.special;
+  if(spec==='fortify'){u.fortified=true;u.acted=true;spawnFloat(u.x,u.y,'🛡️ FORTIFY','#80c0ff');addLog(`${u.name} digs in. +3 DEF.`,'good');clearHL();G.activeMode=null;renderAll();return;}
+  if(spec==='snipe'){G.activeMode='attack';G.highlightAttack=[];const sr=u.range+2;for(let dy=-sr;dy<=sr;dy++)for(let dx=-sr;dx<=sr;dx++){if(Math.abs(dx)+Math.abs(dy)>sr)continue;const nx=u.x+dx,ny=u.y+dy;if(nx<0||ny<0||nx>=G.W||ny>=G.H)continue;if(G.units.find(e=>e.alive&&e.x===nx&&e.y===ny&&e.side!==u.side))G.highlightAttack.push({x:nx,y:ny});}G.snipeMode=true;renderAll();return;}
+  if(spec==='suppress'){G.activeMode='attack';G.highlightAttack=getAtkTiles(u);G.suppressMode=true;renderAll();return;}
+  if(spec==='bombard'){G.activeMode='attack';G.highlightAttack=[];for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(Math.abs(dx)+Math.abs(dy)<=3){const nx=u.x+dx,ny=u.y+dy;if(nx>=0&&ny>=0&&nx<G.W&&ny<G.H)G.highlightAttack.push({x:nx,y:ny});}}G.bombardMode=true;renderAll();return;}
+  activateAttack(u);
+}
+
+// ===== XP =====
+function grantXP(u,amt){
+  if(!u.alive||u.side==='axis')return;
+  const prev=u.level;u.xp+=amt;u.level=xpToLevel(u.xp);
+  if(u.level>prev){
+    const hb=5+Math.floor(Math.random()*4),ab=1+(Math.random()<.5?1:0),db=Math.random()<.4?1:0;
+    u.maxHp+=hb;u.hp=Math.min(u.hp+hb,u.maxHp);u.atk+=ab;u.def+=db;
+    sfx('levelup');
+    pendingLevelups.push({name:u.name,level:u.level,hp:`+${hb}`,atk:`+${ab}`,def:db>0?`+${db}`:'—'});
+    const ri=campaign.roster.findIndex(r=>r.rosterId===u.rosterId);
+    if(ri>=0)Object.assign(campaign.roster[ri],{xp:u.xp,level:u.level,maxHp:u.maxHp,atk:u.atk,def:u.def});
+    showNextLevelup();
+  }
+  const ri=campaign.roster.findIndex(r=>r.rosterId===u.rosterId);
+  if(ri>=0)campaign.roster[ri].xp=u.xp;
+}
+function showNextLevelup(){
+  if(!pendingLevelups.length)return;
+  const i=pendingLevelups[0];
+  document.getElementById('levelup-name').textContent=i.name;
+  document.getElementById('levelup-stats').innerHTML=`PROMOTED TO LEVEL ${i.level}<br>HP ${i.hp} &nbsp; ATK ${i.atk} &nbsp; DEF ${i.def}`;
+  document.getElementById('levelup-overlay').classList.add('active');
+}
+function dismissLevelup(){pendingLevelups.shift();document.getElementById('levelup-overlay').classList.remove('active');if(pendingLevelups.length)showNextLevelup();}
+
+// ===== KILL =====
+function killUnit(u){
+  u.alive=false;u.hp=0;
+  if(u.side==='allied'&&currentMission?.permadeath){
+    addLog(`💀 ${u.name} — KIA. Permanent loss.`,'bad');
+    const ri=campaign.roster.findIndex(r=>r.rosterId===u.rosterId);
+    if(ri>=0)campaign.roster[ri].alive=false;
+  }
+  G.initiativeOrder=G.initiativeOrder.filter(id=>id!==u.id);
+}
+
+// ===== AXIS AI =====
+function endAlliedTurn(){
+  clearHL();G.activeMode=null;G.selected=null;G.phase='axis';sfx('endturn');
+  document.getElementById('axis-turn-banner').style.display='block';
+  checkObjectives();
+  setTimeout(()=>runAxisTurn(),500);
+}
+function runAxisTurn(){
+  const au=G.units.filter(u=>u.alive&&u.side==='axis');
+  let delay=0;
+  au.forEach(u=>{setTimeout(()=>{if(!u.alive)return;u.suppressed=false;axisAI(u);renderAll();},delay);delay+=350;});
+  setTimeout(()=>{
+    document.getElementById('axis-turn-banner').style.display='none';
+    G.phase='allied';
+    // pionier mines
+    G.units.filter(u=>u.alive&&u.side==='axis'&&u.type==='pionier').forEach(u=>{
+      if(Math.random()<.35){const dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;const mx=u.x+dx,my=u.y+dy;if(mx>=0&&my>=0&&mx<G.W&&my<G.H&&!G.mines.find(m=>m.x===mx&&m.y===my))G.mines.push({x:mx,y:my});}
+    });
+    G.units.filter(u=>u.alive&&u.side==='allied').forEach(u=>{u.moved=false;u.acted=false;});
+    G.turn++;checkObjectives();buildInitOrder();renderAll();addLog(`— Turn ${G.turn} begins —`,'neutral');
+  },delay+250);
+}
+function axisAI(u){
+  const al=G.units.filter(a=>a.alive&&a.side==='allied');if(!al.length)return;
+  if(u.type==='sanitater'&&Math.random()<.6){
+    const w=G.units.filter(a=>a.alive&&a.side==='axis'&&a.hp<a.maxHp*.6&&a.id!==u.id).sort((a,b)=>dist(u,a)-dist(u,b));
+    if(w.length&&dist(u,w[0])<=2){const amt=6+Math.floor(Math.random()*4);w[0].hp=Math.min(w[0].maxHp,w[0].hp+amt);spawnFloat(w[0].x,w[0].y,`+${amt}`,'#50cc50');addLog(`${u.name} healed ${w[0].name}.`);return;}
+  }
+  if(u.hp<u.maxHp*.25&&Math.random()<.6){moveAwayFrom(u,al[0]);return;}
+  const t=al.sort((a,b)=>dist(u,a)-dist(u,b))[0];
+  if(dist(u,t)<=u.range){doAttack(u,t,true);return;}
+  moveToward(u,t);
+  if(dist(u,t)<=u.range)doAttack(u,t,true);
+}
+function dist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);}
+function moveToward(u,t){
+  let cx=u.x,cy=u.y;const wd=G.weatherDef||{movMod:0};
+  for(let s=0;s<u.mov;s++){
+    const m=[{dx:1,dy:0},{dx:-1,dy:0},{dx:0,dy:1},{dx:0,dy:-1}]
+      .map(({dx,dy})=>({nx:cx+dx,ny:cy+dy}))
+      .filter(({nx,ny})=>nx>=0&&ny>=0&&nx<G.W&&ny<G.H&&(TERRAIN[G.mapData[ny][nx]]||TERRAIN.PLAINS).move<99&&!G.units.find(u2=>u2.alive&&u2.x===nx&&u2.y===ny))
+      .sort((a,b)=>(Math.abs(a.nx-t.x)+Math.abs(a.ny-t.y))-(Math.abs(b.nx-t.x)+Math.abs(b.ny-t.y)));
+    if(!m.length)break;cx=m[0].nx;cy=m[0].ny;
+    const tc=TERRAIN[G.mapData[cy][cx]]||TERRAIN.PLAINS;if(tc.move+wd.movMod>1)break;
+  }
+  if(cx!==u.x||cy!==u.y){u.x=cx;u.y=cy;checkMine(u);}
+}
+function moveAwayFrom(u,t){
+  const m=[{dx:1,dy:0},{dx:-1,dy:0},{dx:0,dy:1},{dx:0,dy:-1}]
+    .map(({dx,dy})=>({nx:u.x+dx,ny:u.y+dy}))
+    .filter(({nx,ny})=>nx>=0&&ny>=0&&nx<G.W&&ny<G.H&&(TERRAIN[G.mapData[ny][nx]]||TERRAIN.PLAINS).move<99&&!G.units.find(u2=>u2.alive&&u2.x===nx&&u2.y===ny))
+    .sort((a,b)=>(Math.abs(b.nx-t.x)+Math.abs(b.ny-t.y))-(Math.abs(a.nx-t.x)+Math.abs(a.ny-t.y)));
+  if(m.length){u.x=m[0].nx;u.y=m[0].ny;}
+}
+
+// ===== OBJECTIVES =====
+function checkObjectives(){
+  const al=G.units.filter(u=>u.alive&&u.side==='allied');
+  const ax=G.units.filter(u=>u.alive&&u.side==='axis');
+  G.objectives.forEach(o=>{
+    if(o.completed)return;
+    if(o.type==='eliminate'&&!ax.length)o.completed=true;
+    if(o.type==='hold'){const on=al.some(u=>u.x===o.tile.x&&u.y===o.tile.y);o.held=(o.held||0)+(on?1:Math.max(0,(o.held||0))>0?-1:0);if(o.held>=3)o.completed=true;}
+    if(o.type==='capture'&&al.some(u=>u.x===o.tile.x&&u.y===o.tile.y)){o.captured=true;o.completed=true;}
+    if(o.type==='survive'&&!ax.length){o.completed=al.length>=o.minAlive;if(!o.completed)o.failed=true;}
+    if(o.type==='survive_turns'){o.turnsSurvived=(o.turnsSurvived||0)+1;if(o.turnsSurvived>=o.turnsRequired)o.completed=true;}
+  });
+  checkWinLoss();renderAll();
+}
+function checkWinLoss(){
+  if(G.over)return;
+  const al=G.units.filter(u=>u.alive&&u.side==='allied');
+  const ax=G.units.filter(u=>u.alive&&u.side==='axis');
+  if(!al.length){G.over=true;sfx('defeat');showDefeat('All allied units eliminated.');return;}
+  if(G.objectives.find(o=>o.failed)){G.over=true;sfx('defeat');showDefeat('Objective failed.');return;}
+  const surviveTurnsObj=G.objectives.find(o=>o.type==='survive_turns');
+  if(surviveTurnsObj&&surviveTurnsObj.completed){const othersDone=G.objectives.filter(o=>o.type!=='survive_turns').every(o=>o.completed||o.type==='survive');if(othersDone||!ax.length){G.over=true;sfx('victory');showVictory();return;}}
+  if(G.objectives.length&&G.objectives.every(o=>o.completed||(o.type==='survive'&&ax.length>0))){
+    if(!ax.length){G.over=true;sfx('victory');showVictory();}
+  }
+}
+function showVictory(){
+  const dead=G.units.filter(u=>!u.alive&&u.side==='allied');
+  const surv=G.units.filter(u=>u.alive&&u.side==='allied');
+  const mdef=MISSIONS[G.missionId];
+  document.getElementById('result-title').textContent='\u2694\ufe0f VICTORY';
+  document.getElementById('result-flavor').textContent=(mdef&&mdef.flavor)||['Against all odds, your soldiers held the line.','The enemy routed. History will remember this day.','Victory — bought with blood and iron.'][G.missionId%3]||'Mission accomplished.';
+  document.getElementById('result-casualties').textContent=dead.length?'KIA: '+dead.map(u=>u.name).join(', '):'No casualties.';
+  document.getElementById('result-survivors').textContent='Survivors: '+surv.map(u=>u.name).join(', ');
+  if(!campaign.completedMissions.includes(G.missionId))campaign.completedMissions.push(G.missionId);
+  surv.forEach(u=>{const ri=campaign.roster.findIndex(r=>r.rosterId===u.rosterId);if(ri>=0)Object.assign(campaign.roster[ri],{hp:Math.min(u.maxHp,u.hp+Math.floor(u.maxHp*.3)),xp:u.xp,level:u.level,atk:u.atk,def:u.def,maxHp:u.maxHp});});
+  document.getElementById('victory-overlay').classList.add('active');
+}
+function showDefeat(reason){
+  const dead=G.units.filter(u=>!u.alive&&u.side==='allied');
+  document.getElementById('defeat-flavor').textContent=reason+' Regroup and try again.';
+  document.getElementById('defeat-casualties').textContent=dead.length?`KIA: ${dead.map(u=>u.name).join(', ')}`:'';
+  document.getElementById('defeat-overlay').classList.add('active');
+}
+function returnToCampaign(){document.getElementById('victory-overlay').classList.remove('active');document.getElementById('defeat-overlay').classList.remove('active');showCampaign();}
+function retryMission(){document.getElementById('defeat-overlay').classList.remove('active');openDeployScreen(MISSIONS[G.missionId]||(campaign.customMissions.find(m=>m.id===G.missionId)));}
+
+// ===== FLOAT =====
+function spawnFloat(tx,ty,text,color){
+  const wrap=document.getElementById('canvas-wrap');const el=document.createElement('div');
+  el.className='float-text';el.style.left=(tx*TILE+TILE/2-20+Math.floor(Math.random()*20-10))+'px';el.style.top=(ty*TILE+8)+'px';el.style.color=color||'#fff';el.textContent=text;wrap.appendChild(el);setTimeout(()=>el.remove(),1500);
+}
+function addLog(msg,type=''){const el=document.getElementById('game-log');const d=document.createElement('div');d.className='log-entry '+type;d.textContent=msg;el.prepend(d);}
+function clearHL(){G.highlightMove=[];G.highlightAttack=[];G.highlightHeal=[];}
+function toggleFog(){fogEnabled=!fogEnabled;document.getElementById('fog-toggle-label').textContent=fogEnabled?'ON':'OFF';renderAll();}
+
+// ===== SCREENS =====
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function showCampaign(){
+  initCampaign();showScreen('campaign-screen');renderRoster();renderMissions();
+}
+function renderRoster(){
+  const el=document.getElementById('roster-display');el.innerHTML='';
+  campaign.roster.forEach(u=>{
+    const d=document.createElement('div');d.className='roster-unit-card '+(u.alive===false?'unit-dead':'');
+    d.innerHTML=`<div class="unit-level-badge">Lv${u.level}</div><div class="unit-name">${u.emoji} ${u.name}</div><div class="unit-class">${u.label}</div><div class="unit-stats">ATK ${u.atk} · DEF ${u.def} · HP ${u.hp||u.maxHp}/${u.maxHp}</div>`;
+    el.appendChild(d);
+  });
+}
+function renderMissions(){
+  const el=document.getElementById('missions-grid');el.innerHTML='';
+  const all=[...MISSIONS,...(campaign.customMissions||[])];
+  all.forEach((m,i)=>{
+    const isCustom=i>=MISSIONS.length;
+    const completed=campaign.completedMissions.includes(m.id!==undefined?m.id:i);
+    const locked=!isCustom&&i>0&&!campaign.completedMissions.includes(i-1);
+    const div=document.createElement('div');
+    div.className=`mission-card ${completed?'completed':locked?'locked':isCustom?'editor-card':'available'}`;
+    div.innerHTML=`${completed?'<div class="mission-status-badge completed">COMPLETE</div>':locked?'<div class="mission-status-badge locked">LOCKED</div>':''}
+    <div class="mission-number">${isCustom?'CUSTOM MAP':('MISSION '+(i+1))}</div>
+    <div class="mission-name">${m.name}</div><div class="mission-theater">${m.theater||'CUSTOM THEATER'}</div>
+    <div class="mission-desc">${m.desc||''}</div>
+    ${(m.objectives||[]).map(o=>`<div class="mission-obj">▸ <span>Objective:</span> ${o.label}</div>`).join('')}
+    <div class="mission-difficulty">${m.difficulty||'★☆☆ CUSTOM'}</div>`;
+    if(!locked)div.onclick=()=>openDeployScreen(m);
+    el.appendChild(div);
+  });
+  // editor button
+  const edDiv=document.createElement('div');
+  edDiv.className='mission-card editor-card';
+  edDiv.innerHTML=`<div class="mission-number">TOOLS</div><div class="mission-name">Map Editor</div><div class="mission-theater">BUILD YOUR OWN THEATER</div><div class="mission-desc">Design custom maps, place units, set weather and objectives. Save and play them in the campaign.</div>`;
+  edDiv.onclick=()=>{showScreen('editor-screen');initEditor();};
+  el.appendChild(edDiv);
+}
+
+// ===== MAP EDITOR =====
+let edCanvas,edCtx,editorState={};
+function initEditor(){
+  if(edCanvas)return setupEditorCanvas();
+  edCanvas=document.getElementById('editor-canvas');edCtx=edCanvas.getContext('2d');
+  editorState={
+    tool:'PLAINS',W:16,H:12,
+    mapData:Array.from({length:12},()=>Array(16).fill('PLAINS')),
+    units:[],alliedStarts:[],axisStarts:[],objectiveTiles:[],
+    painting:false,
+  };
+  setupEditorCanvas();
+  buildTerrainBtns();buildUnitBtns();renderEditorMap();refreshSavedList();
+}
+function setupEditorCanvas(){
+  edCanvas.width=editorState.W*ED_TILE;edCanvas.height=editorState.H*ED_TILE;
+  edCanvas.onmousedown=e=>{editorState.painting=true;editorPaint(e);};
+  edCanvas.onmousemove=e=>{if(editorState.painting)editorPaint(e);};
+  edCanvas.onmouseup=()=>editorState.painting=false;
+  edCanvas.onmouseleave=()=>editorState.painting=false;
+}
+function buildTerrainBtns(){
+  const el=document.getElementById('terrain-brushes');el.innerHTML='';
+  Object.entries(TERRAIN).forEach(([key,t])=>{
+    const b=document.createElement('button');b.className='terrain-btn';
+    b.innerHTML=`${t.emoji} ${t.label}`;b.dataset.tool=key;
+    b.onclick=()=>setEditorTool(key);el.appendChild(b);
+  });
+}
+function buildUnitBtns(){
+  const el=document.getElementById('unit-brushes');el.innerHTML='';
+  Object.entries(UNIT_DEFS).forEach(([key,d])=>{
+    const b=document.createElement('button');b.className=`unit-btn ${d.side==='axis'?'axis-btn':''}`;
+    b.innerHTML=`${d.emoji} ${d.label}`;b.dataset.tool='unit_'+key;
+    b.onclick=()=>setEditorTool('unit_'+key);el.appendChild(b);
+  });
+}
+function setEditorTool(tool){
+  editorState.tool=tool;
+  document.getElementById('editor-current-tool').textContent=tool.replace('unit_','').toUpperCase();
+  document.querySelectorAll('.terrain-btn,.unit-btn').forEach(b=>b.classList.remove('active'));
+  const active=document.querySelector(`[data-tool="${tool}"]`);if(active)active.classList.add('active');
+}
+function editorPaint(e){
+  const r=edCanvas.getBoundingClientRect();
+  const tx=Math.floor((e.clientX-r.left)/ED_TILE),ty=Math.floor((e.clientY-r.top)/ED_TILE);
+  if(tx<0||ty<0||tx>=editorState.W||ty>=editorState.H)return;
+  const tool=editorState.tool;
+  if(TERRAIN[tool]){editorState.mapData[ty][tx]=tool;}
+  else if(tool==='erase'){editorState.units=editorState.units.filter(u=>!(u.x===tx&&u.y===ty));}
+  else if(tool==='start_allied'){if(!editorState.alliedStarts.find(s=>s.x===tx&&s.y===ty))editorState.alliedStarts.push({x:tx,y:ty});}
+  else if(tool==='start_axis'){// mark for axis force placement
+    const already=editorState.units.find(u=>u.x===tx&&u.y===ty);if(!already)editorState.units.push({type:'soldat',x:tx,y:ty,side:'axis'});}
+  else if(tool.startsWith('unit_')){
+    const ut=tool.replace('unit_','');const d=UNIT_DEFS[ut];if(!d)return;
+    editorState.units=editorState.units.filter(u=>!(u.x===tx&&u.y===ty));
+    editorState.units.push({type:ut,x:tx,y:ty,side:d.side});
+  } else if(tool==='objective'){
+    if(!editorState.objectiveTiles.find(o=>o.x===tx&&o.y===ty))editorState.objectiveTiles.push({x:tx,y:ty});
+  }
+  renderEditorMap();
+}
+function renderEditorMap(){
+  if(!edCtx)return;
+  const{W,H,mapData,units,alliedStarts,objectiveTiles}=editorState;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const t=TERRAIN[mapData[y][x]]||TERRAIN.PLAINS;
+    edCtx.fillStyle=t.color;edCtx.fillRect(x*ED_TILE,y*ED_TILE,ED_TILE,ED_TILE);
+    edCtx.globalAlpha=.45;edCtx.font=`${Math.floor(ED_TILE*.42)}px serif`;edCtx.textAlign='center';edCtx.textBaseline='middle';
+    edCtx.fillStyle='#fff';edCtx.fillText(t.emoji,x*ED_TILE+ED_TILE/2,y*ED_TILE+ED_TILE/2);edCtx.globalAlpha=1;
+    edCtx.strokeStyle='rgba(0,0,0,.3)';edCtx.lineWidth=1;edCtx.strokeRect(x*ED_TILE+.5,y*ED_TILE+.5,ED_TILE-1,ED_TILE-1);
+  }
+  alliedStarts.forEach(s=>{edCtx.fillStyle='rgba(60,110,180,.4)';edCtx.fillRect(s.x*ED_TILE,s.y*ED_TILE,ED_TILE,ED_TILE);edCtx.strokeStyle='#4a8ec0';edCtx.lineWidth=2;edCtx.strokeRect(s.x*ED_TILE+1,s.y*ED_TILE+1,ED_TILE-2,ED_TILE-2);});
+  objectiveTiles.forEach(o=>{edCtx.strokeStyle='#d4a843';edCtx.lineWidth=2;edCtx.strokeRect(o.x*ED_TILE+2,o.y*ED_TILE+2,ED_TILE-4,ED_TILE-4);edCtx.font='14px serif';edCtx.textAlign='center';edCtx.textBaseline='middle';edCtx.fillText('⭐',o.x*ED_TILE+ED_TILE/2,o.y*ED_TILE+ED_TILE/2);});
+  units.forEach(u=>{
+    const d=UNIT_DEFS[u.type];if(!d)return;
+    edCtx.fillStyle=u.side==='allied'?'rgba(40,80,120,.75)':'rgba(120,40,40,.75)';
+    edCtx.beginPath();edCtx.arc(u.x*ED_TILE+ED_TILE/2,u.y*ED_TILE+ED_TILE/2,ED_TILE/2-5,0,Math.PI*2);edCtx.fill();
+    edCtx.globalAlpha=1;edCtx.font=`${Math.floor(ED_TILE*.38)}px serif`;edCtx.textAlign='center';edCtx.textBaseline='middle';
+    edCtx.fillText(d.emoji,u.x*ED_TILE+ED_TILE/2,u.y*ED_TILE+ED_TILE/2);
+  });
+}
+function resizeEditorMap(){
+  const nw=Math.max(8,Math.min(24,parseInt(document.getElementById('ed-width').value)||16));
+  const nh=Math.max(6,Math.min(20,parseInt(document.getElementById('ed-height').value)||12));
+  const old=editorState.mapData;
+  editorState.mapData=Array.from({length:nh},(_,y)=>Array.from({length:nw},(_,x)=>old[y]&&old[y][x]?old[y][x]:'PLAINS'));
+  editorState.W=nw;editorState.H=nh;editorState.units=editorState.units.filter(u=>u.x<nw&&u.y<nh);
+  editorState.alliedStarts=editorState.alliedStarts.filter(s=>s.x<nw&&s.y<nh);
+  editorState.objectiveTiles=editorState.objectiveTiles.filter(o=>o.x<nw&&o.y<nh);
+  setupEditorCanvas();renderEditorMap();
+}
+function clearEditorMap(){
+  editorState.mapData=Array.from({length:editorState.H},()=>Array(editorState.W).fill('PLAINS'));
+  editorState.units=[];editorState.alliedStarts=[];editorState.objectiveTiles=[];
+  renderEditorMap();
+}
+function saveEditorMission(){
+  const name=document.getElementById('ed-mission-name').value||'Custom Mission';
+  const weather=document.getElementById('ed-weather').value||'clear';
+  const difficulty=document.getElementById('ed-difficulty').value||'★☆☆ RECRUIT';
+  const axisForce=editorState.units.filter(u=>u.side==='axis').map(u=>({type:u.type,x:u.x,y:u.y}));
+  const starts=editorState.alliedStarts.length>0?editorState.alliedStarts:[{x:1,y:Math.floor(editorState.H/2)}];
+  const objs=[{id:'eliminate',label:'Eliminate all Axis units',type:'eliminate'}];
+  editorState.objectiveTiles.forEach((o,i)=>{objs.push({id:'cap_'+i,label:`Capture objective ${i+1}`,type:'capture',tile:{x:o.x,y:o.y},captured:false});});
+  const mission={
+    id:'custom_'+Date.now(),name,theater:'CUSTOM THEATER',desc:'A custom mission created in the Map Editor.',
+    difficulty,weather,permadeath:false,alliedSlots:Math.max(2,starts.length),
+    objectives:objs,axisForce,mapData:editorState.mapData.map(r=>[...r]),
+    width:editorState.W,height:editorState.H,alliedStart:starts,
+  };
+  initCampaign();campaign.customMissions.push(mission);
+  refreshSavedList();
+  document.getElementById('ed-mission-name').value='';
+  alert(`Mission "${name}" saved! Find it in your Campaign Map.`);
+}
+function testEditorMission(){
+  const name=document.getElementById('ed-mission-name').value||'Test Mission';
+  const weather=document.getElementById('ed-weather').value||'clear';
+  const axisForce=editorState.units.filter(u=>u.side==='axis').map(u=>({type:u.type,x:u.x,y:u.y}));
+  const starts=editorState.alliedStarts.length>0?editorState.alliedStarts:[{x:1,y:Math.floor(editorState.H/2)}];
+  const mission={name,theater:'TEST',desc:'',difficulty:'★☆☆',weather,permadeath:false,alliedSlots:starts.length||4,
+    objectives:[{id:'eliminate',label:'Eliminate all Axis units',type:'eliminate'}],
+    axisForce,mapData:editorState.mapData.map(r=>[...r]),
+    width:editorState.W,height:editorState.H,alliedStart:starts};
+  initCampaign();openDeployScreen(mission);
+}
+function refreshSavedList(){
+  const el=document.getElementById('saved-missions-list');
+  if(!campaign.customMissions||!campaign.customMissions.length){el.innerHTML='<div style="color:var(--olive-light);font-size:11px;">No saved maps yet</div>';return;}
+  el.innerHTML='';
+  campaign.customMissions.forEach((m,i)=>{
+    const d=document.createElement('div');d.className='saved-mission-item';
+    d.innerHTML=`<div class="sm-name">${m.name}</div><div class="sm-size">${m.width}×${m.height} · ${WEATHER_DEFS[m.weather]?.icon||'☀️'}</div>`;
+    d.onclick=()=>openDeployScreen(m);el.appendChild(d);
+  });
+}
+
+// ===== MAP SHARE CODES =====
+// Format: base64-encoded JSON of {name,weather,difficulty,W,H,mapData(run-length encoded),units,alliedStarts,objectiveTiles}
+const TERRAIN_KEYS=Object.keys(TERRAIN); // 10 terrains -> 1 char each
+const TERRAIN_CHAR={}; TERRAIN_KEYS.forEach((k,i)=>TERRAIN_CHAR[k]=String.fromCharCode(65+i));
+const CHAR_TERRAIN={}; TERRAIN_KEYS.forEach((k,i)=>CHAR_TERRAIN[String.fromCharCode(65+i)]=k);
+const UNIT_KEYS=Object.keys(UNIT_DEFS);
+const UNIT_CHAR={}; UNIT_KEYS.forEach((k,i)=>UNIT_CHAR[k]=String.fromCharCode(97+i));
+const CHAR_UNIT={}; UNIT_KEYS.forEach((k,i)=>CHAR_UNIT[String.fromCharCode(97+i)]=k);
+
+function encodeMap(state){
+  // Run-length encode terrain
+  const flat=state.mapData.flat().map(t=>TERRAIN_CHAR[t]||'A');
+  let rle='';let count=1;
+  for(let i=1;i<=flat.length;i++){
+    if(i<flat.length&&flat[i]===flat[i-1]){count++;}
+    else{rle+=(count>1?count:'')+flat[i-1];count=1;}
+  }
+  const units=state.units.map(u=>`${UNIT_CHAR[u.type]||'a'}${u.x},${u.y},${u.side==='axis'?1:0}`).join(';');
+  const starts=state.alliedStarts.map(s=>`${s.x},${s.y}`).join(';');
+  const objs=state.objectiveTiles.map(o=>`${o.x},${o.y}`).join(';');
+  const name=document.getElementById('ed-mission-name').value||'Custom';
+  const weather=document.getElementById('ed-weather').value||'clear';
+  const diff=document.getElementById('ed-difficulty').value||'★☆☆ RECRUIT';
+  const payload=JSON.stringify({n:name,w:weather,d:diff,W:state.W,H:state.H,m:rle,u:units,s:starts,o:objs});
+  return btoa(unescape(encodeURIComponent(payload)));
+}
+
+function decodeMap(code){
+  try{
+    const payload=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+    const{n,w,d,W,H,m,u,s,o}=payload;
+    // Decode RLE terrain
+    const flat=[];let i=0;
+    while(i<m.length){
+      let num='';
+      while(i<m.length&&m[i]>='0'&&m[i]<='9'){num+=m[i];i++;}
+      if(i<m.length){const ch=m[i];const count=num?parseInt(num):1;for(let j=0;j<count;j++)flat.push(CHAR_TERRAIN[ch]||'PLAINS');i++;}
+    }
+    const mapData=[];for(let row=0;row<H;row++)mapData.push(flat.slice(row*W,(row+1)*W));
+    const units=(u&&u.length)?u.split(';').map(us=>{const ch=us[0];const parts=us.slice(1).split(',');return{type:CHAR_UNIT[ch]||'soldat',x:parseInt(parts[0]),y:parseInt(parts[1]),side:parts[2]==='1'?'axis':'allied'};}).filter(u=>UNIT_DEFS[u.type]):[];
+    const alliedStarts=(s&&s.length)?s.split(';').map(p=>{const[x,y]=p.split(',');return{x:parseInt(x),y:parseInt(y)};}).filter(p=>!isNaN(p.x)):[];
+    const objectiveTiles=(o&&o.length)?o.split(';').map(p=>{const[x,y]=p.split(',');return{x:parseInt(x),y:parseInt(y)};}).filter(p=>!isNaN(p.x)):[];
+    return{name:n||'Imported',weather:w||'clear',difficulty:d||'★☆☆ RECRUIT',W:parseInt(W),H:parseInt(H),mapData,units,alliedStarts,objectiveTiles};
+  }catch(e){return null;}
+}
+
+function generateShareCode(){
+  if(!editorState||!editorState.mapData){alert('Open the editor first.');return;}
+  const code=encodeMap(editorState);
+  const el=document.getElementById('ed-share-code');
+  el.textContent=code;
+  el.onclick=()=>{navigator.clipboard.writeText(code).then(()=>{el.style.borderColor='#4a9a4a';setTimeout(()=>el.style.borderColor='',1500);}).catch(()=>prompt('Copy this code:',code));};
+}
+
+function importShareCode(){
+  const code=document.getElementById('import-code-input').value.trim();
+  if(!code){alert('Paste a share code first.');return;}
+  const data=decodeMap(code);
+  if(!data){alert('Invalid share code. Make sure you copied it correctly.');return;}
+  // Load into editor
+  if(!edCanvas){initEditor();}
+  editorState.W=data.W;editorState.H=data.H;editorState.mapData=data.mapData;
+  editorState.units=data.units;editorState.alliedStarts=data.alliedStarts;editorState.objectiveTiles=data.objectiveTiles;
+  document.getElementById('ed-width').value=data.W;document.getElementById('ed-height').value=data.H;
+  document.getElementById('ed-mission-name').value=data.name;
+  if(document.getElementById('ed-weather'))document.getElementById('ed-weather').value=data.weather;
+  setupEditorCanvas();renderEditorMap();
+  document.getElementById('import-code-input').value='';
+  alert('Map imported! You can now test or save it.');
+}
+
+function importFromCampaign(){
+  const code=document.getElementById('campaign-import-input').value.trim();
+  const fb=document.getElementById('import-feedback');
+  if(!code){fb.textContent='Paste a share code above.';fb.style.color='var(--rust-bright)';return;}
+  const data=decodeMap(code);
+  if(!data){fb.textContent='Invalid code. Check it was copied correctly.';fb.style.color='var(--rust-bright)';return;}
+  initCampaign();
+  const mission={
+    id:'imported_'+Date.now(),name:data.name,theater:'IMPORTED MAP',
+    desc:'A map shared by another commander.',difficulty:data.difficulty,weather:data.weather,
+    permadeath:false,alliedSlots:Math.max(2,data.alliedStarts.length||4),
+    objectives:[{id:'eliminate',label:'Eliminate all Axis units',type:'eliminate'},
+      ...(data.objectiveTiles.map((o,i)=>({id:'cap'+i,label:`Capture objective ${i+1}`,type:'capture',tile:{x:o.x,y:o.y},captured:false})))],
+    axisForce:data.units.filter(u=>u.side==='axis').map(u=>({type:u.type,x:u.x,y:u.y})),
+    mapData:data.mapData,width:data.W,height:data.H,
+    alliedStart:data.alliedStarts.length?data.alliedStarts:[{x:1,y:Math.floor(data.H/2)}],
+  };
+  campaign.customMissions.push(mission);
+  document.getElementById('campaign-import-input').value='';
+  fb.textContent=`"${data.name}" loaded! Find it below in your mission list.`;
+  fb.style.color='#4a9a4a';
+  renderMissions();
+  setTimeout(()=>fb.textContent='',4000);
+}
+
+</script>
+</body>
+</html>
